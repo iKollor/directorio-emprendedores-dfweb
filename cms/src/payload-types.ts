@@ -179,9 +179,22 @@ export interface Emprendedore {
    */
   videoSonido?: (number | Medio)[] | null;
   /**
-   * Opcional. Productos o servicios, en el orden en que quieres que se vean. Que no se vean menores ni nada que permita ubicar el negocio o la vivienda.
+   * Opcional. Productos o servicios, en el orden en que quieres que se vean; se reordenan arrastrando. Cada foto lleva una leyenda corta. Que no se vean menores ni nada que permita ubicar el negocio o la vivienda.
    */
-  galeria?: (number | Medio)[] | null;
+  galeria?:
+    | {
+        foto: number | Medio;
+        /**
+         * Pocas palabras, en negrita. Por ejemplo: "Cubierta metálica".
+         */
+        titulo?: string | null;
+        /**
+         * Opcional. Una o dos frases. Por ejemplo: "Para una casa de dos plantas; la hicimos en una semana."
+         */
+        texto?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Dato interno: por seguridad no se publica en el sitio.
    */
@@ -359,7 +372,14 @@ export interface EmprendedoresSelect<T extends boolean = true> {
   foto?: T;
   video?: T;
   videoSonido?: T;
-  galeria?: T;
+  galeria?:
+    | T
+    | {
+        foto?: T;
+        titulo?: T;
+        texto?: T;
+        id?: T;
+      };
   comunidad?: T;
   slug?: T;
   updatedAt?: T;
@@ -544,6 +564,9 @@ export interface Sitio {
     sinNumero?: string | null;
     sinNumeroBoton?: string | null;
     sinNumeroUrl?: string | null;
+    /**
+     * Lo que pongas entre asteriscos sale destacado: "Conoce a nuestros *emprendedores*".
+     */
     tituloGaleria?: string | null;
     siguiente?: string | null;
     volver?: string | null;

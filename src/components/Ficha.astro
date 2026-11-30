@@ -11,9 +11,10 @@
 import Base from "../layouts/Base.astro";
 import Blob from "./Blob.astro";
 import Forma from "./Forma.astro";
+import GaleriaTira from "./GaleriaTira.astro";
 import BotonWhatsapp from "./BotonWhatsapp.astro";
 import RecargaVistaPrevia from "./RecargaVistaPrevia.astro";
-import { Image, getImage } from "astro:assets";
+import { getImage } from "astro:assets";
 import { MOSTRAR_COMUNIDAD, categoria } from "../data/taxonomia";
 import { inicialesSinFoto, paraImage, type Emprendedor } from "../lib/directorio";
 import { conNombre, getSitio } from "../lib/sitio";
@@ -126,27 +127,7 @@ const datosEstructurados = {
       </div>
     </div>
 
-    {
-      e.galeria.length > 0 && (
-        <section class="galeria" aria-labelledby="titulo-galeria">
-          <h2 id="titulo-galeria" class="pincel" data-anim="letras">{textos.tituloGaleria}</h2>
-          <ul data-anim="revelar" data-anim-hijos>
-            {e.galeria.map((foto, i) => (
-              <li>
-                <Image
-                  {...paraImage(foto)}
-                  alt={`Trabajo de ${e.nombre}, foto ${i + 1} de ${e.galeria.length}`}
-                  widths={[400, 700, 1000]}
-                  sizes="(max-width: 599px) 88vw, (max-width: 899px) 44vw, 30vw"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
+    {e.galeria.length > 0 && <GaleriaTira fotos={e.galeria} nombre={e.nombre} titulo={textos.tituloGaleria} />}
 
     {
       /*
@@ -352,26 +333,6 @@ const datosEstructurados = {
     margin: 0;
   }
 
-  .galeria {
-    margin-block-start: clamp(3rem, 8vw, 6rem);
-  }
-
-  /* A pincel: es un rótulo, no un titular. */
-  .galeria h2 {
-    margin-bottom: clamp(1.25rem, 3vw, 2rem);
-    font-size: clamp(3.4rem, 2.2rem + 5.2vw, 7rem);
-    line-height: 0.86;
-  }
-
-  .galeria ul {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-    gap: clamp(0.75rem, 2vw, 1.25rem);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
   /* ---- Siguiente persona -------------------------------------------------- */
   .siguiente {
     margin-block-start: clamp(4rem, 10vw, 8rem);
@@ -461,13 +422,4 @@ const datosEstructurados = {
     }
   }
 
-  .galeria :global(img) {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    border-radius: clamp(14px, 3vw, 22px);
-    background: var(--df-blue-deep);
-  }
 </style>

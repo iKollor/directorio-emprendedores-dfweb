@@ -75,9 +75,12 @@ export type Emprendedor = {
    * que reproduce el primer plano. Vacío: se usa `video` tal cual.
    */
   videoSonido: VideoSonido[];
-  /** Fotos de sus productos o servicios, en el orden elegido. */
-  galeria: Foto[];
+  /** Fotos de sus productos o servicios, en el orden elegido, cada una con su leyenda. */
+  galeria: FotoGaleria[];
 };
+
+/** Una foto de su trabajo: qué se ve (título corto) y una leyenda opcional. */
+export type FotoGaleria = { foto: Foto; titulo: string; texto: string };
 
 /**
  * Una foto del repositorio (importada, `ImageMetadata`) o una subida al panel
@@ -143,6 +146,16 @@ const ARCHIVOS_PRODUCTO = import.meta.glob<{ default: ImageMetadata }>(
   { eager: true },
 );
 
+/**
+ * Las leyendas de las fotos de cada carpeta, si las hay: un `leyendas.json`
+ * junto a las fotos, con el nombre de cada archivo y su título y texto:
+ * `{ "01.jpg": { "titulo": "Cubierta metálica", "texto": "…" } }`.
+ */
+const LEYENDAS_PRODUCTO = import.meta.glob<Record<string, { titulo?: string; texto?: string }>>(
+  "../assets/productos/*/leyendas.json",
+  { eager: true, import: "default" },
+);
+
 function buscarFoto(nombreArchivo: string | null): ImageMetadata | null {
   if (!nombreArchivo) return null;
   const clave = Object.keys(ARCHIVOS_FOTO).find((ruta) =>
@@ -177,11 +190,15 @@ function buscarSonido(slug: string): VideoSonido[] {
   );
 }
 
-function buscarGaleria(slug: string): ImageMetadata[] {
+function buscarGaleria(slug: string): FotoGaleria[] {
+  const leyendas = LEYENDAS_PRODUCTO[`../assets/productos/${slug}/leyendas.json`] ?? {};
   return Object.keys(ARCHIVOS_PRODUCTO)
     .filter((ruta) => ruta.includes(`/productos/${slug}/`))
     .sort()
-    .map((ruta) => ARCHIVOS_PRODUCTO[ruta]!.default);
+    .map((ruta) => {
+      const leyenda = leyendas[ruta.split("/").pop()!] ?? {};
+      return { foto: ARCHIVOS_PRODUCTO[ruta]!.default, titulo: leyenda.titulo?.trim() ?? "", texto: leyenda.texto?.trim() ?? "" };
+    });
 }
 
 /**
@@ -272,7 +289,7 @@ type DocCms = {
   foto?: MedioCms | number | null;
   video?: MedioCms | number | null;
   videoSonido?: (MedioCms | number)[] | null;
-  galeria?: (MedioCms | number)[] | null;
+  galeria?: { foto?: MedioCms | number | null; titulo?: string | null; texto?: string | null }[] | null;
 };
 
 const esMedio = (m: unknown): m is MedioCms & { filename: string } =>
@@ -342,7 +359,12 @@ function deCms(doc: DocCms): Emprendedor | null {
             .filter((m): m is MedioCms & { filename: string } => esMedio(m) && Boolean(m.mimeType?.startsWith("video/")))
             .map((m) => ({ src: `/medios/${encodeURIComponent(m.filename)}`, alto: altoDe(m.filename) })),
         ),
-    galeria: pendiente ? [] : (doc.galeria ?? []).map(fotoDeCms).filter((f): f is FotoRemota => f !== null),
+    galeria: pendiente
+      ? []
+      : (doc.galeria ?? []).flatMap((g) => {
+          const foto = fotoDeCms(g.foto);
+          return foto ? [{ foto, titulo: g.titulo?.trim() ?? "", texto: g.texto?.trim() ?? "" }] : [];
+        }),
   };
 }
 

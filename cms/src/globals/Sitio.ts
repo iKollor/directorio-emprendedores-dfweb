@@ -162,7 +162,7 @@ export const Sitio: GlobalConfig = {
             texto('sinNumero', 'Si no hay teléfono: aviso', '{nombre} se cambia por el nombre de cada persona.'),
             texto('sinNumeroBoton', 'Si no hay teléfono: botón'),
             texto('sinNumeroUrl', 'Si no hay teléfono: a dónde lleva el botón'),
-            texto('tituloGaleria', 'Titular de las fotos de su trabajo'),
+            texto('tituloGaleria', 'Titular de las fotos de su trabajo', NEGRITA),
             texto('siguiente', 'Presentación de la siguiente persona'),
             texto('volver', 'Enlace para volver al listado'),
           ],
