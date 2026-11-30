@@ -68,7 +68,7 @@ const t = sitio.reproductor;
   */}
   <a class="cartel" data-cartel hidden>
     <strong data-cartel-nombre></strong>
-    <span class="oficio con-acento" data-cartel-oficio></span>
+    <span class="oficio" data-cartel-oficio></span>
     <span class="ir" aria-hidden="true"><span class="pincel">{sitio.listado.conocelo}</span> →</span>
   </a>
 
@@ -629,11 +629,13 @@ const t = sitio.reproductor;
     border-radius: 1.2rem;
     rotate: -2.5deg;
     transform-origin: 0 0;
-    background: var(--df-bone);
-    color: var(--df-ink);
+    /* Del color de la categoría de la persona, como el del hero. */
+    background: var(--acento, var(--df-bone));
+    color: var(--acento-texto, var(--df-ink));
     text-decoration: none;
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      inset 0 1px 0 rgb(255 255 255 / 0.6),
+      inset 0 -0.5em 0.9em -0.6em rgb(0 0 40 / 0.25),
       0 1rem 2rem -0.8rem rgb(0 0 40 / 0.75);
   }
 
@@ -654,7 +656,6 @@ const t = sitio.reproductor;
     align-items: center;
     gap: 0.4rem;
     margin-top: 0.1rem;
-    color: var(--df-blue);
     font-weight: 700;
   }
 

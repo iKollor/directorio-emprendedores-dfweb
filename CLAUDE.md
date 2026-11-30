@@ -230,7 +230,7 @@ cursivas. Diseña Futuro contó más de tres estilos de letra en una pantalla
 mismo, la cinta de palabras de la portada pasó de la letra a pincel a la de
 palo seco: un renglón fino y blanco, otro grueso y amarillo. No se usa
 para destacar una palabra dentro de un titular. Va siempre grande, en blanco
-o en amarillo (o en azul sobre el cartel claro). El subrayado amarillo es
+o en amarillo (o, en los carteles, en el color de texto de su categoría). El subrayado amarillo es
 una pincelada (`.pincelada`), no una barra recta. En la portada el logo es la
 marca de la casa y va GRANDE, recto, justo bajo la cabecera (se pidió así;
 antes era una firma pequeña y torcida). Con el titular forma un solo bloque,
@@ -310,9 +310,13 @@ No usar:
 - Dos textos que dicen lo mismo. Los carteles (hero, reproductor, tarjetas
   y ficha) llevaban la píldora de la categoría ("Confección y textil") y,
   debajo, el oficio ("Confección y costura"). Ahora va una sola línea, el
-  oficio, con el color de la categoría en un punto delante (`.con-acento`
-  en `tokens.css`); sin oficio, la categoría. Quien aún no tiene ficha solo
-  lleva la nota de que pronto la tendrá, sin la píldora "Próximamente".
+  oficio (sin oficio, la categoría), y la categoría la dice el COLOR DEL
+  CARTEL: el de su categoría, con el texto en el color que le da contraste
+  (tinta sobre los claros). El del hero cambia de color con un fundido al
+  cambiar de persona. En la ficha, donde el oficio va sobre la página azul,
+  lleva delante un punto de su color (`.con-acento` en `tokens.css`). Quien
+  aún no tiene ficha va en azul hondo y solo lleva la nota de que pronto la
+  tendrá, sin la píldora "Próximamente".
 - Trazos o líneas curvas de fondo (el arco de Diseña Futuro): se pidió
   quitarlos. Solo formas llenas.
 - La letra a pincel en textos para leer, en botones o en letra pequeña.
