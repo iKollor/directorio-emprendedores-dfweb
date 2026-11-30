@@ -220,11 +220,15 @@ logo de la Escuela de Emprendimiento está pintado a mano, en blanco y
 amarillo, como el rótulo de un negocio de barrio. La clase `.pincel`
 (`src/styles/tokens.css`, tipografía Amatic SC, elegida por Diseña Futuro)
 escribe con esa letra las pocas frases que el sitio dice en voz alta: la
-cinta de palabras (un renglón blanco y otro amarillo, como el logo), la
 llamada de cada tarjeta, "Conoce también a" y el lema de la escuela en el pie
 ("Ideas locales. Nuevas oportunidades.", bajo su logo, también en blanco y
 amarillo). No es para leer ni para la interfaz: titulares, textos,
-botones y filtros siguen en General Sans, con su fino + grueso. No se usa
+botones y filtros siguen en General Sans, con su fino + grueso. TRES
+GROSORES Y NINGUNO MÁS: fino (300), normal (400) y grueso (700), sin
+cursivas. Diseña Futuro contó más de tres estilos de letra en una pantalla
+(había 500 y 600, casi iguales a sus vecinos) y pidió reducirlos; por lo
+mismo, la cinta de palabras de la portada pasó de la letra a pincel a la de
+palo seco: un renglón fino y blanco, otro grueso y amarillo. No se usa
 para destacar una palabra dentro de un titular. Va siempre grande, en blanco
 o en amarillo (o en azul sobre el cartel claro). El subrayado amarillo es
 una pincelada (`.pincelada`), no una barra recta. En la portada el logo es la

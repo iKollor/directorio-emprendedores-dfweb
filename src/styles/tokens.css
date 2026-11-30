@@ -4,10 +4,14 @@
  * contra el manual de marca.
  */
 
+/*
+ * TRES GROSORES, NI UNO MÁS: fino (300), normal (400) y grueso (700). Diseña
+ * Futuro contó más de tres estilos de letra en una misma pantalla (había
+ * también 500 y 600, casi iguales a sus vecinos), y pidió reducirlos. El
+ * titular es fino + grueso; el texto, normal; botones y etiquetas, grueso.
+ */
 @font-face { font-family: "General Sans"; src: url("/fonts/general-sans-300.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; }
 @font-face { font-family: "General Sans"; src: url("/fonts/general-sans-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "General Sans"; src: url("/fonts/general-sans-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
-@font-face { font-family: "General Sans"; src: url("/fonts/general-sans-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
 @font-face { font-family: "General Sans"; src: url("/fonts/general-sans-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 /* La letra a pincel del logo de la escuela; ver `.pincel` más abajo. */
 @font-face { font-family: "Amatic SC"; src: url("/fonts/amatic-sc-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
@@ -122,7 +126,7 @@ h2,
 h3 {
   line-height: 0.95;
   letter-spacing: -0.03em;
-  font-weight: 600;
+  font-weight: 700;
   margin: 0;
   text-wrap: balance;
 }
@@ -211,7 +215,7 @@ a {
   box-shadow: var(--gota), 0 0.9em 1.5em -0.9em rgb(4 4 138 / 0.8);
   color: var(--df-blue-deep);
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
   transition: transform var(--dur-rapida) var(--ease-suave);
