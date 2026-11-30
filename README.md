@@ -323,7 +323,7 @@ efectos de React Bits, porque este sitio no usa React:
 | `desenfoque` | palabras que entran desenfocadas (BlurText) | descripción, pie |
 | `lectura` | palabras que se encienden con el scroll (ScrollReveal) | cabecera del listado |
 | `subir` / `pop` | bloques que suben o crecen con rebote | intro, filtros, botones |
-| `revelar` | hijos que se destapan (clip-path) | galería de productos |
+| `revelar` | hijos que se destapan (clip-path) | — |
 | `subrayado` | el subrayado amarillo se dibuja | "apóyalos" |
 
 `data-anim-retraso` ordena la secuencia del hero y `data-anim-hijos` anima los
@@ -392,8 +392,10 @@ La lógica está en `src/lib/voz.ts` (la pista de sonido, una sola),
 sus mandos, en `src/components/PrimerPlano.astro`. Los nombres de los mandos
 salen de "Reproductor de vídeo" en los textos del sitio.
 
-Las fotos de productos o servicios van en `src/assets/productos/<slug>/` y se
-muestran en la ficha bajo "Su trabajo".
+Las fotos de productos o servicios van en `src/assets/productos/<slug>/` (con
+sus leyendas en un `leyendas.json`, ver el LEEME de esa carpeta) o en la
+ficha del panel, y se muestran en la ficha bajo "Su trabajo", en una tira que
+se desliza de lado (`src/components/GaleriaTira.astro`).
 
 ### El listado
 

@@ -154,6 +154,21 @@ iPhone no se dibujan. En el listado, el sitio es para las caras: quien tiene ret
 lleva a todo lo ancho y quien todavía no (sale con sus iniciales) va en una
 fila corta, con las iniciales al lado del cartel.
 
+**La galería de la ficha: una tira, sin gotas.** Las fotos de su trabajo
+van en una tira que se desliza de lado (`GaleriaTira.astro`), cada una en
+la proporción estándar más cercana a la suya (16:9, 1:1, 4:5 o 9:16; se
+pidió así: con la de cada archivo, una foto muy estrecha rompía la tira),
+recortada alrededor del punto que se marca en el panel, centrada en la franja
+de la tira, y con su leyenda debajo (todas las leyendas a la misma altura) (título en grueso, texto en fino; en el
+panel, cada foto con su "Qué se ve" y su leyenda). La del centro está
+enfocada; las de los lados asoman fuera de foco, en la tinta azul, y su
+leyenda se apaga (el texto no se desenfoca). Una línea amarilla dice cuánto
+queda. Aquí NO hay silueta de gota: se probó y se pidió quitarla, "usar ese
+blob a cada rato" cansa. Por eso es la excepción a "un material": el
+desenfoque de estas fotos es de CSS, no de `tinta.ts`. El desplazamiento es
+el nativo, con imán al centro de cada foto; con el ratón se arrastra, con
+el teclado van las flechas, y tocar una foto de los lados la trae al centro.
+
 **Una curva.** Todo lo que entra sube un poco y se asienta con `expo.out`
 (`CURVA` en `src/lib/animaciones.ts`). Sin rebotes, giros ni desenfoques de
 texto. El único elástico del sitio es el contorno de los blobs.
@@ -209,13 +224,17 @@ logo de la Escuela de Emprendimiento está pintado a mano, en blanco y
 amarillo, como el rótulo de un negocio de barrio. La clase `.pincel`
 (`src/styles/tokens.css`, tipografía Amatic SC, elegida por Diseña Futuro)
 escribe con esa letra las pocas frases que el sitio dice en voz alta: la
-cinta de palabras (un renglón blanco y otro amarillo, como el logo), la
 llamada de cada tarjeta, "Conoce también a" y el lema de la escuela en el pie
 ("Ideas locales. Nuevas oportunidades.", bajo su logo, también en blanco y
 amarillo). No es para leer ni para la interfaz: titulares, textos,
-botones y filtros siguen en General Sans, con su fino + grueso. No se usa
+botones y filtros siguen en General Sans, con su fino + grueso. TRES
+GROSORES Y NINGUNO MÁS: fino (300), normal (400) y grueso (700), sin
+cursivas. Diseña Futuro contó más de tres estilos de letra en una pantalla
+(había 500 y 600, casi iguales a sus vecinos) y pidió reducirlos; por lo
+mismo, la cinta de palabras de la portada pasó de la letra a pincel a la de
+palo seco: un renglón fino y blanco, otro grueso y amarillo. No se usa
 para destacar una palabra dentro de un titular. Va siempre grande, en blanco
-o en amarillo (o en azul sobre el cartel claro). El subrayado amarillo es
+o en amarillo (o, en los carteles, en el color de texto de su categoría). El subrayado amarillo es
 una pincelada (`.pincelada`), no una barra recta. En la portada el logo es la
 marca de la casa y va GRANDE, recto, justo bajo la cabecera (se pidió así;
 antes era una firma pequeña y torcida). Con el titular forma un solo bloque,
@@ -292,6 +311,16 @@ en `src/lib/directorio.ts`. Al añadir una foto, hay que ponerlo.
 No usar:
 
 - Varias transiciones distintas para lo mismo, o elegidas al azar.
+- Dos textos que dicen lo mismo. Los carteles (hero, reproductor, tarjetas
+  y ficha) llevaban la píldora de la categoría ("Confección y textil") y,
+  debajo, el oficio ("Confección y costura"). Ahora va una sola línea, el
+  oficio (sin oficio, la categoría), y la categoría la dice el COLOR DEL
+  CARTEL: el de su categoría, con el texto en el color que le da contraste
+  (tinta sobre los claros). El del hero cambia de color con un fundido al
+  cambiar de persona. En la ficha, donde el oficio va sobre la página azul,
+  lleva delante un punto de su color (`.con-acento` en `tokens.css`). Quien
+  aún no tiene ficha va en azul hondo y solo lleva la nota de que pronto la
+  tendrá, sin la píldora "Próximamente".
 - Trazos o líneas curvas de fondo (el arco de Diseña Futuro): se pidió
   quitarlos. Solo formas llenas.
 - La letra a pincel en textos para leer, en botones o en letra pequeña.

@@ -4,10 +4,14 @@
  * contra el manual de marca.
  */
 
+/*
+ * TRES GROSORES, NI UNO MÁS: fino (300), normal (400) y grueso (700). Diseña
+ * Futuro contó más de tres estilos de letra en una misma pantalla (había
+ * también 500 y 600, casi iguales a sus vecinos), y pidió reducirlos. El
+ * titular es fino + grueso; el texto, normal; botones y etiquetas, grueso.
+ */
 @font-face { font-family: "General Sans"; src: url("/fonts/general-sans-300.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; }
 @font-face { font-family: "General Sans"; src: url("/fonts/general-sans-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "General Sans"; src: url("/fonts/general-sans-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
-@font-face { font-family: "General Sans"; src: url("/fonts/general-sans-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
 @font-face { font-family: "General Sans"; src: url("/fonts/general-sans-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 /* La letra a pincel del logo de la escuela; ver `.pincel` más abajo. */
 @font-face { font-family: "Amatic SC"; src: url("/fonts/amatic-sc-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
@@ -122,7 +126,7 @@ h2,
 h3 {
   line-height: 0.95;
   letter-spacing: -0.03em;
-  font-weight: 600;
+  font-weight: 700;
   margin: 0;
   text-wrap: balance;
 }
@@ -147,11 +151,40 @@ a {
 }
 
 /*
+ * EL OFICIO, CON EL COLOR DE SU CATEGORÍA. Cada persona lleva una sola
+ * línea que dice a qué se dedica ("Tienda de abarrotes y servicios
+ * virtuales"). Antes iba además una píldora con la categoría ("Comercio y
+ * servicios"): dos textos diciendo lo mismo. La categoría queda en su color,
+ * un punto con forma de gota (la luz de arriba a la izquierda) delante del
+ * oficio. Quien lo usa pone `--acento`.
+ */
+.con-acento {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45em;
+}
+
+/* Centrado en la primera línea, aunque el oficio ocupe dos. */
+.con-acento::before {
+  content: "";
+  flex-shrink: 0;
+  width: 0.72em;
+  height: 0.72em;
+  margin-top: 0.4em;
+  margin-top: calc(0.5lh - 0.36em);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0) 40%),
+    var(--acento, var(--df-yellow));
+  box-shadow: inset -0.04em -0.06em 0.1em rgb(0 0 40 / 0.3);
+}
+
+/*
  * LETRA A PINCEL. El logo de la Escuela de Emprendimiento está pintado a
  * mano: mayúsculas altas y estrechas, en blanco y amarillo, como el rótulo
  * de un negocio de barrio. Esta clase escribe con esa misma letra las pocas
  * frases del sitio que hacen de rótulo: lo que el sitio dice en voz alta
- * (la cinta de palabras, la llamada de cada tarjeta, el lema).
+ * (la llamada de cada tarjeta, el lema).
  *
  * No es para leer ni para la interfaz: titulares, textos, botones y filtros
  * siguen en General Sans. Y siempre en blanco o en amarillo, los dos colores
@@ -211,7 +244,7 @@ a {
   box-shadow: var(--gota), 0 0.9em 1.5em -0.9em rgb(4 4 138 / 0.8);
   color: var(--df-blue-deep);
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
   transition: transform var(--dur-rapida) var(--ease-suave);

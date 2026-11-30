@@ -181,17 +181,44 @@ export const Emprendedores: CollectionConfig = {
       },
     },
     {
+      // Cada foto con su leyenda: en la ficha van en una tira que se desliza
+      // de lado, y debajo de la que está en el centro se lee su título y su
+      // texto.
       name: 'galeria',
-      type: 'upload',
-      relationTo: 'medios',
-      hasMany: true,
+      type: 'array',
       label: 'Fotos de su trabajo',
-      filterOptions: soloFotos,
+      labels: { singular: 'Foto', plural: 'Fotos' },
       admin: {
         condition: conFicha,
         description:
-          'Opcional. Productos o servicios, en el orden en que quieres que se vean. Que no se vean menores ni nada que permita ubicar el negocio o la vivienda.',
+          'Opcional. Productos o servicios, en el orden en que quieres que se vean; se reordenan arrastrando. Cada foto lleva una leyenda corta. Que no se vean menores ni nada que permita ubicar el negocio o la vivienda.',
       },
+      fields: [
+        {
+          name: 'foto',
+          type: 'upload',
+          relationTo: 'medios',
+          required: true,
+          label: 'Foto',
+          filterOptions: soloFotos,
+          admin: {
+            description:
+              'Se muestra en la proporción más cercana a la suya: 16:9, 1:1, 4:5 o 9:16, recortando lo mínimo. Si hay algo que no debe quedar fuera, ábrela con Editar imagen y arrastra el punto hasta ahí.',
+          },
+        },
+        {
+          name: 'titulo',
+          type: 'text',
+          label: 'Qué se ve',
+          admin: { description: 'Pocas palabras, en negrita. Por ejemplo: "Cubierta metálica".' },
+        },
+        {
+          name: 'texto',
+          type: 'textarea',
+          label: 'Leyenda',
+          admin: { description: 'Opcional. Una o dos frases. Por ejemplo: "Para una casa de dos plantas; la hicimos en una semana."' },
+        },
+      ],
     },
     {
       name: 'comunidad',

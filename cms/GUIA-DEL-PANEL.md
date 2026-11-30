@@ -15,7 +15,9 @@ con correo y contraseña en la dirección del panel, terminada en `/admin`.
    **Textos y logos** > Ficha), o escribe uno solo para esta persona.
 5. Sube su **retrato**. Después ábrelo con **Editar imagen** y arrastra el
    punto hasta su cara: el retrato se centra ahí.
-6. Si hay, sube el **vídeo** y las **fotos de su trabajo**.
+6. Si hay, sube el **vídeo** y las **fotos de su trabajo**. Cada foto lleva
+   su leyenda: **Qué se ve** (pocas palabras, sale en negrita) y, si quieres,
+   una o dos frases más. Se ordenan arrastrándolas.
 7. Si tienes ese mismo vídeo entero y con sonido, súbelo en **Vídeo con
    sonido (primer plano)**: es lo que se oye al pasar el puntero por su
    retrato y lo que se ve al pulsarlo. Admite varias calidades a la vez.

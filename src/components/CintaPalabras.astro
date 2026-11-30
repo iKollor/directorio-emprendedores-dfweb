@@ -8,8 +8,10 @@
  * se inclinaban. Era lo único de la página que se movía sin que nadie hiciera
  * nada, y obligaba a leer al ritmo de la cinta.
  *
- * Va en la letra a pincel del logo de la escuela (`.pincel`), y con su
- * reparto de color: un renglón blanco y otro amarillo.
+ * Va en la letra de palo seco del sitio, con su recurso de siempre: un
+ * renglón fino y blanco y otro grueso y amarillo. Fue en la letra a pincel
+ * del logo, y Diseña Futuro pidió pasarla a palo seco: con ella, la pantalla
+ * pasaba de tres estilos de letra.
  *
  * Es decorativa (son palabras sueltas, no una frase), así que se oculta a los lectores de
  * pantalla. Cada pista lleva el texto dos veces para que nunca se vea su
@@ -24,7 +26,7 @@ const FILAS = [
 ] as const;
 ---
 
-<section class="cinta pincel" aria-hidden="true" data-cinta>
+<section class="cinta" aria-hidden="true" data-cinta>
   {
     FILAS.map((fila) => (
       <div class:list={["fila", fila.estilo]} data-sentido={fila.sentido}>
@@ -54,9 +56,19 @@ const FILAS = [
     gap: 0.04em;
     padding-block: clamp(1.5rem, 5vw, 3.5rem);
     overflow: hidden;
-    font-size: clamp(4rem, 13.5vw, 11.5rem);
-    line-height: 0.82;
+    font-size: clamp(2.75rem, 9vw, 8rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
     user-select: none;
+  }
+
+  /* Fino + grueso, como los titulares. */
+  .blanca {
+    font-weight: 300;
+  }
+
+  .amarilla {
+    font-weight: 700;
   }
 
   .fila {
@@ -78,8 +90,6 @@ const FILAS = [
 
   .palabra {
     padding-inline: 0.14em;
-    /* La letra deja mucho aire arriba; así los dos renglones quedan juntos. */
-    padding-block-start: 0.12em;
   }
 
   .amarilla .palabra {

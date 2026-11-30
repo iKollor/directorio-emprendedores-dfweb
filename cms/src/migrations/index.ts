@@ -9,6 +9,7 @@ import * as migration_20261125_051117_mensaje_whatsapp from './20261125_051117_m
 import * as migration_20261125_054543_lema_escuela from './20261125_054543_lema_escuela';
 import * as migration_20261125_164052_buscador from './20261125_164052_buscador';
 import * as migration_20261125_172048_reproductor_reiniciar from './20261125_172048_reproductor_reiniciar';
+import * as migration_20261130_223223_galeria_leyendas from './20261130_223223_galeria_leyendas';
 
 export const migrations = [
   {
@@ -64,6 +65,11 @@ export const migrations = [
   {
     up: migration_20261125_172048_reproductor_reiniciar.up,
     down: migration_20261125_172048_reproductor_reiniciar.down,
-    name: '20261125_172048_reproductor_reiniciar'
+    name: '20261125_172048_reproductor_reiniciar',
+  },
+  {
+    up: migration_20261130_223223_galeria_leyendas.up,
+    down: migration_20261130_223223_galeria_leyendas.down,
+    name: '20261130_223223_galeria_leyendas'
   },
 ];

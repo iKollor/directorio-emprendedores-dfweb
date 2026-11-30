@@ -1,0 +1,425 @@
+---
+/**
+ * LAS FOTOS DE SU TRABAJO, EN UNA TIRA. Las fotos van en fila y se arrastran
+ * de lado (con el dedo, con el ratón o con las flechas del teclado), cada una
+ * en la proporción estándar más cercana a la suya (16:9, 1:1, 4:5 o 9:16). La del centro está enfocada; las de los lados asoman
+ * fuera de foco, en la tinta azul, como todo lo que no recibe atención en el
+ * sitio. Debajo de cada foto va su leyenda, que se apaga cuando la foto se
+ * aparta (el texto no se desenfoca). Una línea amarilla dice cuánto queda.
+ *
+ * Sin gotas: aquí no hay silueta de blob (se pidió así); las fotos son
+ * rectángulos de esquinas suaves con un filo de luz arriba a la izquierda.
+ *
+ * Tocar una foto de los lados la trae al centro. El desplazamiento es el
+ * nativo del navegador (con imán al centro de cada foto): funciona igual en
+ * el iPhone, con lectores de pantalla y sin JavaScript.
+ */
+import { Image } from "astro:assets";
+import { paraImage, type FotoGaleria } from "../lib/directorio";
+import { trozos } from "../lib/sitio";
+
+type Props = { fotos: FotoGaleria[]; nombre: string; titulo: string };
+const { fotos, nombre, titulo } = Astro.props;
+
+/**
+ * PROPORCIONES ESTÁNDAR. Cada foto se ajusta a la más cercana de estas
+ * (apaisada 16:9, cuadrada 1:1, vertical 4:5 o alta 9:16), recortando lo
+ * mínimo alrededor de su punto de interés. Con la proporción de cada archivo
+ * tal cual, una foto muy estrecha o muy ancha rompía la tira.
+ */
+const PROPORCIONES = [
+  { ancho: 16, alto: 9 },
+  { ancho: 1, alto: 1 },
+  { ancho: 4, alto: 5 },
+  { ancho: 9, alto: 16 },
+];
+const encajar = (w: number, h: number) =>
+  PROPORCIONES.reduce((mejor, p) =>
+    Math.abs(Math.log(p.ancho / p.alto / (w / h))) < Math.abs(Math.log(mejor.ancho / mejor.alto / (w / h))) ? p : mejor,
+  );
+---
+
+<section class="galeria" aria-labelledby="titulo-galeria" data-galeria>
+  <h2 id="titulo-galeria" data-anim="letras">
+    {trozos(titulo).map((t) => (t.destacado ? <strong>{t.texto}</strong> : t.texto))}
+  </h2>
+
+  <div
+    class="tira"
+    tabindex="0"
+    role="region"
+    aria-roledescription="carrusel"
+    aria-label={`Fotos del trabajo de ${nombre}`}
+    data-tira
+  >
+    <ul class="pista" data-pista>
+      {
+        fotos.map((g, i) => {
+          const p = encajar(g.foto.width, g.foto.height);
+          return (
+          <li
+            class="diapositiva"
+            role="group"
+            aria-roledescription="foto"
+            aria-label={`${i + 1} de ${fotos.length}`}
+            data-diapositiva
+            style={`--proporcion:${p.ancho} / ${p.alto}; --r:${(p.ancho / p.alto).toFixed(4)}; --foco:${(g.foco.x * 100).toFixed(1)}% ${(g.foco.y * 100).toFixed(1)}%;`}
+          >
+            <figure>
+              <div class="hueco">
+              <div class="marco">
+                <Image
+                  {...paraImage(g.foto)}
+                  alt={g.titulo ? `${g.titulo}. Trabajo de ${nombre}` : `Trabajo de ${nombre}, foto ${i + 1} de ${fotos.length}`}
+                  widths={[480, 800, 1200]}
+                  sizes="(max-width: 767px) 80vw, 46vw"
+                  loading={i < 2 ? "eager" : "lazy"}
+                  decoding="async"
+                  draggable="false"
+                />
+              </div>
+              </div>
+              {(g.titulo || g.texto) && (
+                <figcaption>
+                  {g.titulo && <strong>{g.titulo}</strong>}
+                  {g.texto && <span>{g.texto}</span>}
+                </figcaption>
+              )}
+            </figure>
+          </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+
+  {
+    fotos.length > 1 && (
+      <div class="avance" aria-hidden="true">
+        <span data-avance />
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .galeria {
+    margin-block-start: clamp(3rem, 8vw, 6rem);
+    /* La tira llega hasta los bordes de la pantalla: sale del margen de la ficha. */
+    margin-inline: calc(var(--gutter) * -1);
+  }
+
+  /* Fino + grueso, como los demás titulares. */
+  h2 {
+    margin: 0 var(--gutter) clamp(1.25rem, 3vw, 2rem);
+    font-size: var(--txt-xl);
+    font-weight: 300;
+    line-height: 0.95;
+  }
+
+  h2 strong {
+    font-weight: 700;
+  }
+
+  .tira {
+    --alto: clamp(260px, 56vh, 520px);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    /* Se arrastra de lado; el dedo sigue pudiendo bajar por la página. */
+    touch-action: pan-x pan-y;
+    outline: none;
+  }
+
+  .tira::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tira:focus-visible .diapositiva[data-centro] .marco {
+    outline: 3px solid var(--df-yellow);
+    outline-offset: 4px;
+  }
+
+  .tira[data-arrastrando] {
+    scroll-snap-type: none;
+    cursor: grabbing;
+  }
+
+  .pista {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(0.9rem, 2.4vw, 1.75rem);
+    width: max-content;
+    margin: 0;
+    /* El primero y el último también pueden quedar en el centro (lo ajusta el script). */
+    padding: 0.5rem var(--gutter) 1.5rem;
+    list-style: none;
+  }
+
+  .diapositiva {
+    --fuera: 0;
+    flex: none;
+    scroll-snap-align: center;
+    cursor: grab;
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  /*
+   * Cada foto en su proporción: tan alta como la tira o, si es apaisada y no
+   * cabe a lo ancho, más baja. Todas van centradas en la franja (se pidió
+   * así), y la franja mide lo mismo para todas: las leyendas empiezan a la
+   * misma altura.
+   */
+  .hueco {
+    display: flex;
+    align-items: center;
+    height: var(--alto);
+  }
+
+  .marco {
+    position: relative;
+    width: min(82vw, 860px, calc(var(--alto) * var(--r)));
+    aspect-ratio: var(--proporcion);
+    overflow: hidden;
+    border-radius: clamp(16px, 2.4vw, 24px);
+    background: var(--df-blue-deep);
+    box-shadow: 0 1.5rem 2.75rem -1.4rem rgb(0 0 60 / 0.75);
+  }
+
+  .marco :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* El recorte, alrededor del punto de interés (el que se marca en el panel). */
+    object-position: var(--foco, 50% 50%);
+    user-select: none;
+    -webkit-user-drag: none;
+    /* Fuera de foco al apartarse, como una lente (--fuera la pone el script). */
+    filter: blur(calc(var(--fuera) * 7px)) saturate(calc(1 - var(--fuera) * 0.5));
+    transform: scale(calc(1 + var(--fuera) * 0.06));
+  }
+
+  /* La tinta azul de lo que no recibe atención, y el filo de luz de arriba a la izquierda. */
+  .marco::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: rgb(65 65 249 / calc(var(--fuera) * 0.5));
+    box-shadow:
+      inset 1.5px 1.5px 0 rgb(255 255 255 / 0.35),
+      inset -1px -1px 0 rgb(0 0 40 / 0.25);
+  }
+
+  figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    max-width: min(82vw, 34rem);
+    margin-top: 1rem;
+    /* La leyenda no se desenfoca: se apaga. */
+    opacity: calc(1 - var(--fuera) * 1.4);
+  }
+
+  figcaption strong {
+    font-size: var(--txt-l);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+
+  figcaption span {
+    font-size: var(--txt-m);
+    font-weight: 300;
+    line-height: 1.35;
+  }
+
+  .avance {
+    position: relative;
+    height: 3px;
+    margin: 0.5rem var(--gutter) 0;
+    max-width: 28rem;
+    border-radius: 3px;
+    background: rgb(239 238 237 / 0.25);
+    overflow: hidden;
+  }
+
+  .avance span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 100%;
+    border-radius: inherit;
+    background: var(--df-yellow);
+    transform-origin: 0 50%;
+    transform: scaleX(var(--avance, 0));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marco :global(img) {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  let soltar: (() => void) | null = null;
+
+  function iniciar() {
+    soltar?.();
+    soltar = null;
+    const tira = document.querySelector<HTMLElement>("[data-tira]");
+    const pista = tira?.querySelector<HTMLElement>("[data-pista]");
+    if (!tira || !pista) return;
+    const diapositivas = [...pista.querySelectorAll<HTMLElement>("[data-diapositiva]")];
+    if (diapositivas.length === 0) return;
+    const avance = document.querySelector<HTMLElement>("[data-avance]");
+    const control = new AbortController();
+    const { signal } = control;
+
+    /** El primero y el último también pueden quedar en el centro. */
+    const ajustarBordes = () => {
+      const ancho = tira.clientWidth;
+      const primero = diapositivas[0]!.offsetWidth;
+      const ultimo = diapositivas.at(-1)!.offsetWidth;
+      pista.style.paddingInlineStart = `${Math.max(0, (ancho - primero) / 2)}px`;
+      pista.style.paddingInlineEnd = `${Math.max(0, (ancho - ultimo) / 2)}px`;
+    };
+
+    let centro = -1;
+    let pendiente = false;
+    /** El foco de cada foto según lo lejos que está del centro. */
+    const pintar = () => {
+      pendiente = false;
+      const mitad = tira.scrollLeft + tira.clientWidth / 2;
+      let cerca = 0;
+      let menor = Infinity;
+      diapositivas.forEach((d, i) => {
+        const medio = d.offsetLeft + d.offsetWidth / 2;
+        const distancia = Math.abs(medio - mitad);
+        if (distancia < menor) {
+          menor = distancia;
+          cerca = i;
+        }
+        const fuera = Math.min(1, distancia / Math.max(1, d.offsetWidth * 0.75));
+        const valor = (Math.round(fuera * 40) / 40).toString();
+        if (d.style.getPropertyValue("--fuera") !== valor) d.style.setProperty("--fuera", valor);
+      });
+      if (cerca !== centro) {
+        diapositivas[centro]?.removeAttribute("data-centro");
+        diapositivas[cerca]!.setAttribute("data-centro", "");
+        centro = cerca;
+      }
+      if (avance) {
+        const max = tira.scrollWidth - tira.clientWidth;
+        const parte = 1 / diapositivas.length;
+        const p = max > 0 ? tira.scrollLeft / max : 1;
+        avance.style.setProperty("--avance", (parte + p * (1 - parte)).toFixed(4));
+      }
+    };
+    const pedir = () => {
+      if (pendiente) return;
+      pendiente = true;
+      requestAnimationFrame(pintar);
+    };
+
+    const irA = (i: number) => {
+      const d = diapositivas[Math.max(0, Math.min(diapositivas.length - 1, i))]!;
+      const destino = d.offsetLeft + d.offsetWidth / 2 - tira.clientWidth / 2;
+      const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      tira.scrollTo({ left: destino, behavior: quieto ? "auto" : "smooth" });
+    };
+
+    // Con el teclado, de foto en foto (las flechas del navegador movían unos píxeles).
+    tira.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          irA(centro + (e.key === "ArrowRight" ? 1 : -1));
+        } else if (e.key === "Home" || e.key === "End") {
+          e.preventDefault();
+          irA(e.key === "Home" ? 0 : diapositivas.length - 1);
+        }
+      },
+      { signal },
+    );
+
+    // Con el ratón se arrastra (con el dedo ya lo hace el navegador). Un
+    // arrastre corto es un clic: si fue en una foto de los lados, la trae.
+    let inicio: { x: number; scroll: number; id: number } | null = null;
+    let arrastrado = false;
+    tira.addEventListener(
+      "pointerdown",
+      (e) => {
+        if (e.pointerType !== "mouse" || e.button !== 0) return;
+        inicio = { x: e.clientX, scroll: tira.scrollLeft, id: e.pointerId };
+        arrastrado = false;
+      },
+      { signal },
+    );
+    tira.addEventListener(
+      "pointermove",
+      (e) => {
+        if (!inicio || e.pointerId !== inicio.id) return;
+        const dx = e.clientX - inicio.x;
+        if (!arrastrado && Math.abs(dx) > 6) {
+          arrastrado = true;
+          tira.setPointerCapture(e.pointerId);
+          tira.setAttribute("data-arrastrando", "");
+        }
+        if (arrastrado) tira.scrollLeft = inicio.scroll - dx;
+      },
+      { signal },
+    );
+    const soltarRaton = () => {
+      if (!inicio) return;
+      inicio = null;
+      if (arrastrado) {
+        tira.removeAttribute("data-arrastrando");
+        // Al soltar, se asienta en la foto más cercana.
+        requestAnimationFrame(() => irA(centro));
+      }
+    };
+    tira.addEventListener("pointerup", soltarRaton, { signal });
+    tira.addEventListener("pointercancel", soltarRaton, { signal });
+    tira.addEventListener(
+      "click",
+      (e) => {
+        if (arrastrado) {
+          arrastrado = false;
+          return;
+        }
+        const d = (e.target as HTMLElement).closest<HTMLElement>("[data-diapositiva]");
+        const i = d ? diapositivas.indexOf(d) : -1;
+        if (i >= 0 && i !== centro) irA(i);
+      },
+      { signal },
+    );
+
+    tira.addEventListener("scroll", pedir, { passive: true, signal });
+    const vigia = new ResizeObserver(() => {
+      ajustarBordes();
+      pedir();
+    });
+    vigia.observe(tira);
+    ajustarBordes();
+    pintar();
+
+    soltar = () => {
+      control.abort();
+      vigia.disconnect();
+    };
+  }
+
+  document.addEventListener("astro:page-load", iniciar);
+  document.addEventListener("astro:before-swap", () => {
+    soltar?.();
+    soltar = null;
+  });
+</script>

@@ -77,14 +77,24 @@ const props = e.fichaPendiente ? {} : { href: `/emprendedores/${e.slug}/` };
   </div>
 
   <div class="texto">
-    <p class="etiquetas">
-      {MOSTRAR_COMUNIDAD && <span class="pildora comunidad">{e.comunidad}</span>}
-      <span class="pildora categoria">{cat.etiqueta}</span>
-    </p>
+    {
+      MOSTRAR_COMUNIDAD && (
+        <p class="etiquetas">
+          <span class="pildora comunidad">{e.comunidad}</span>
+        </p>
+      )
+    }
 
     <h3 class="nombre" data-viaja="nombre">{e.nombre}</h3>
 
-    {e.emprendimiento && <p class="emprendimiento">{e.emprendimiento}</p>}
+    {/*
+      UNA LÍNEA: A QUÉ SE DEDICA. Iban la píldora de la categoría y el
+      oficio, dos textos diciendo lo mismo; la categoría la dice el color
+      del cartel.
+      Quien aún no tiene ficha solo lleva la nota de que pronto la tendrá
+      (antes, además, una píldora "Próximamente" que decía lo mismo).
+    */}
+    {!e.fichaPendiente && <p class="emprendimiento">{e.emprendimiento || cat.etiqueta}</p>}
 
     {
       e.fichaPendiente ? (
@@ -191,10 +201,25 @@ const props = e.fichaPendiente ? {} : { href: `/emprendedores/${e.slug}/` };
     background: var(--df-blue-deep);
     border-radius: 1.5rem;
     rotate: -3deg;
+    color: var(--df-bone);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.35),
       0 1.25rem 2.5rem -1rem rgb(4 4 138 / 0.7);
     transition: rotate var(--dur-media) var(--ease-suave);
+  }
+
+  /*
+   * EL CARTEL, DEL COLOR DE SU CATEGORÍA, con el texto en el color que le da
+   * contraste (tinta sobre los claros). Quien aún no tiene ficha se queda en
+   * azul hondo: un paso atrás.
+   */
+  .tarjeta:not(.pendiente) .texto {
+    background: var(--acento);
+    color: var(--acento-texto);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.6),
+      inset 0 -0.5em 0.9em -0.6em rgb(0 0 40 / 0.25),
+      0 1.25rem 2.5rem -1rem rgb(4 4 138 / 0.7);
   }
 
   /* Como en el hero: al pasar el puntero el cartel se endereza. */
@@ -272,8 +297,9 @@ const props = e.fichaPendiente ? {} : { href: `/emprendedores/${e.slug}/` };
       font-size: 0.75rem;
     }
 
+    /* Con el ancho de la tarjeta: en un teléfono estrecho la flecha se salía del cartel. */
     .tarjeta.sin-foto .ver .pincel {
-      font-size: 1.75rem;
+      font-size: clamp(1.25rem, 7.6cqi, 1.75rem);
     }
 
     .tarjeta.sin-foto .nota {
@@ -298,19 +324,13 @@ const props = e.fichaPendiente ? {} : { href: `/emprendedores/${e.slug}/` };
     padding: 0.3em 0.9em;
     border-radius: var(--radio-pildora);
     font-size: var(--txt-s);
-    font-weight: 500;
+    font-weight: 400;
     line-height: 1.4;
   }
 
   .comunidad {
     border: 1.5px solid currentColor;
     color: var(--df-bone);
-  }
-
-  .categoria {
-    background: var(--acento);
-    color: var(--acento-texto);
-    box-shadow: var(--gota);
   }
 
   .nombre {
@@ -325,15 +345,13 @@ const props = e.fichaPendiente ? {} : { href: `/emprendedores/${e.slug}/` };
   .emprendimiento {
     margin: 0;
     font-size: clamp(0.85rem, 4.4cqi, 1.3rem);
-    color: var(--df-bone);
     opacity: 0.85;
   }
 
   .nota,
   .ver {
     margin: 0.15rem 0 0;
-    font-weight: 600;
-    color: var(--df-yellow);
+    font-weight: 700;
   }
 
   /* La llamada va a pincel, como un rótulo; la flecha sigue siendo la del sitio. */
@@ -357,7 +375,6 @@ const props = e.fichaPendiente ? {} : { href: `/emprendedores/${e.slug}/` };
     color: var(--df-bone);
     opacity: 0.6;
     font-weight: 400;
-    font-style: italic;
   }
 
   .flecha {

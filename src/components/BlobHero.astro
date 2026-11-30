@@ -291,9 +291,8 @@ const lunas = escenas.map(({ e }) => generarBlob(`luna-${e.slug}`, { lados: 7, i
             inert={i !== 0}
             style={`--acento:${cat.color}; --acento-texto:${cat.colorTexto};`}
           >
-            <span class="cat">{cat.etiqueta}</span>
             <strong data-viaja="nombre">{e.nombre}</strong>
-            <span class="oficio">{e.emprendimiento}</span>
+            <span class="oficio">{e.emprendimiento || cat.etiqueta}</span>
             <span class="ir" aria-hidden="true"><span class="pincel">{conocelo}</span> →</span>
           </a>
         ))}
@@ -468,7 +467,7 @@ const lunas = escenas.map(({ e }) => generarBlob(`luna-${e.slug}`, { lados: 7, i
     color: var(--df-ink);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 0.6rem 1.2rem -0.6rem rgb(7 49 165 / 0.7);
     font-size: var(--txt-s);
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.3;
     white-space: nowrap;
     pointer-events: none;
@@ -574,13 +573,19 @@ const lunas = escenas.map(({ e }) => generarBlob(`luna-${e.slug}`, { lados: 7, i
     /* Recorta el contenido que entra y sale rodando. */
     overflow: hidden;
     border-radius: 1.25rem;
-    background: var(--df-bone);
-    color: var(--df-ink);
+    /* Del color de la categoría de quien está en pantalla (lo pone el script). */
+    background: var(--acento, var(--df-bone));
+    color: var(--acento-texto, var(--df-ink));
     rotate: -3deg;
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      inset 0 1px 0 rgb(255 255 255 / 0.6),
+      inset 0 -0.5em 0.9em -0.6em rgb(0 0 40 / 0.25),
       0 1.25rem 2.5rem -1rem rgb(7 49 165 / 0.6);
-    transition: rotate var(--dur-media) var(--ease-suave), scale var(--dur-media) var(--ease-suave);
+    transition:
+      rotate var(--dur-media) var(--ease-suave),
+      scale var(--dur-media) var(--ease-suave),
+      background-color 0.6s var(--ease-suave),
+      color 0.6s var(--ease-suave);
   }
 
   .rotulos:has(.rotulo:hover),
@@ -615,18 +620,6 @@ const lunas = escenas.map(({ e }) => generarBlob(`luna-${e.slug}`, { lados: 7, i
     visibility: hidden;
   }
 
-  .cat {
-    width: fit-content;
-    margin-bottom: 0.35rem;
-    padding: 0.15em 0.7em;
-    border-radius: var(--radio-pildora);
-    background: var(--acento);
-    color: var(--acento-texto);
-    box-shadow: var(--gota);
-    font-size: 0.75rem;
-    font-weight: 600;
-  }
-
   .rotulo strong {
     /* Ceñido al texto: es la caja que vuela hasta la ficha (lib/viaje.ts). */
     width: fit-content;
@@ -645,7 +638,6 @@ const lunas = escenas.map(({ e }) => generarBlob(`luna-${e.slug}`, { lados: 7, i
     align-items: center;
     gap: 0.4rem;
     margin-top: 0.3rem;
-    color: var(--df-blue);
     font-size: var(--txt-s);
     font-weight: 700;
   }
@@ -677,11 +669,6 @@ const lunas = escenas.map(({ e }) => generarBlob(`luna-${e.slug}`, { lados: 7, i
 
     .rotulo {
       padding: 0.6rem 0.85rem 0.7rem;
-    }
-
-    .cat {
-      margin-bottom: 0.2rem;
-      font-size: 0.68rem;
     }
 
     .rotulo strong {
@@ -1426,6 +1413,18 @@ const lunas = escenas.map(({ e }) => generarBlob(`luna-${e.slug}`, { lados: 7, i
     const ajustarCartel = () => {
       if (cartel && !transicion?.isActive()) gsap.set(cartel, medir(actual));
     };
+    /**
+     * EL CARTEL, DEL COLOR DE SU CATEGORÍA. Cada nombre lleva el suyo; el
+     * cartel, que es uno para todos, lo toma de quien está en pantalla (y lo
+     * cambia con un fundido de CSS a la vez que el nombre).
+     */
+    const pintarCartel = (i: number) => {
+      const r = rotulos[i];
+      if (!cartel || !r) return;
+      cartel.style.setProperty("--acento", r.style.getPropertyValue("--acento"));
+      cartel.style.setProperty("--acento-texto", r.style.getPropertyValue("--acento-texto"));
+    };
+    pintarCartel(actual);
 
     // ---- Cambio de persona -------------------------------------------------
     /**
@@ -1535,7 +1534,6 @@ const lunas = escenas.map(({ e }) => generarBlob(`luna-${e.slug}`, { lados: 7, i
         // En el teléfono la gota lleva su cartel: el mismo de aquí.
         cartel: rotulos[i]
           ? {
-              categoria: rotulos[i]!.querySelector(".cat")?.textContent?.trim() ?? "",
               oficio: rotulos[i]!.querySelector(".oficio")?.textContent?.trim() ?? "",
               color: rotulos[i]!.style.getPropertyValue("--acento"),
               colorTexto: rotulos[i]!.style.getPropertyValue("--acento-texto"),
@@ -1619,6 +1617,7 @@ const lunas = escenas.map(({ e }) => generarBlob(`luna-${e.slug}`, { lados: 7, i
         rotulos.forEach((r, j) => (r.inert = j !== siguiente));
         gsap.set([rotuloSale, rotuloEntra], { clearProps: "transform,opacity,visibility" });
         if (cartel) gsap.set(cartel, medir(siguiente));
+        pintarCartel(siguiente);
         tinta?.usarVideo(antes, null);
         soltarZoom(antes);
         const v = video(antes);
@@ -1683,7 +1682,10 @@ const lunas = escenas.map(({ e }) => generarBlob(`luna-${e.slug}`, { lados: 7, i
           { yPercent: 0, autoAlpha: 1, duration: 0.85, ease: "expo.out" },
           TRAGA + 0.56,
         );
-      if (cartel) transicion.to(cartel, { ...destino, duration: 0.8, ease: "expo.out" }, TRAGA + 0.5);
+      if (cartel) {
+        transicion.to(cartel, { ...destino, duration: 0.8, ease: "expo.out" }, TRAGA + 0.5);
+        transicion.call(() => pintarCartel(siguiente), [], TRAGA + 0.45);
+      }
     }
 
     /** Por qué está en pausa el relevo (fuera de pantalla, puntero encima…). */

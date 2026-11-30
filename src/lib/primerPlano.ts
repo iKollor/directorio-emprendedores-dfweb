@@ -79,7 +79,7 @@ export type OrigenPlano = {
    * Quién es, para el cartel que acompaña a la gota en el teléfono. `href` es
    * su ficha; sin él (ya se está en ella) el cartel no enlaza.
    */
-  cartel?: { categoria: string; oficio: string; color: string; colorTexto: string; href: string | null } | null;
+  cartel?: { oficio: string; color: string; colorTexto: string; href: string | null } | null;
   /** La gota ha salido: el retrato se queda atrás. */
   alAbrir?: () => void;
   /** La gota empieza a volver; recibe el segundo por el que iba el vídeo. */
@@ -1071,7 +1071,6 @@ export function abrirPrimerPlano(origen: OrigenPlano): boolean {
   const cartel = pieza("cartel");
   cartel.hidden = !origen.cartel;
   if (origen.cartel) {
-    pieza("cartel-categoria").textContent = origen.cartel.categoria;
     pieza("cartel-nombre").textContent = origen.nombre;
     pieza("cartel-oficio").textContent = origen.cartel.oficio;
     cartel.style.setProperty("--acento", origen.cartel.color);
