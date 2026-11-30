@@ -77,14 +77,23 @@ const props = e.fichaPendiente ? {} : { href: `/emprendedores/${e.slug}/` };
   </div>
 
   <div class="texto">
-    <p class="etiquetas">
-      {MOSTRAR_COMUNIDAD && <span class="pildora comunidad">{e.comunidad}</span>}
-      <span class="pildora categoria">{cat.etiqueta}</span>
-    </p>
+    {
+      MOSTRAR_COMUNIDAD && (
+        <p class="etiquetas">
+          <span class="pildora comunidad">{e.comunidad}</span>
+        </p>
+      )
+    }
 
     <h3 class="nombre" data-viaja="nombre">{e.nombre}</h3>
 
-    {e.emprendimiento && <p class="emprendimiento">{e.emprendimiento}</p>}
+    {/*
+      UNA LÍNEA: A QUÉ SE DEDICA, con el color de su categoría delante. Iban
+      la píldora de la categoría y el oficio, dos textos diciendo lo mismo.
+      Quien aún no tiene ficha solo lleva la nota de que pronto la tendrá
+      (antes, además, una píldora "Próximamente" que decía lo mismo).
+    */}
+    {!e.fichaPendiente && <p class="emprendimiento con-acento">{e.emprendimiento || cat.etiqueta}</p>}
 
     {
       e.fichaPendiente ? (
@@ -272,8 +281,9 @@ const props = e.fichaPendiente ? {} : { href: `/emprendedores/${e.slug}/` };
       font-size: 0.75rem;
     }
 
+    /* Con el ancho de la tarjeta: en un teléfono estrecho la flecha se salía del cartel. */
     .tarjeta.sin-foto .ver .pincel {
-      font-size: 1.75rem;
+      font-size: clamp(1.25rem, 7.6cqi, 1.75rem);
     }
 
     .tarjeta.sin-foto .nota {
@@ -305,12 +315,6 @@ const props = e.fichaPendiente ? {} : { href: `/emprendedores/${e.slug}/` };
   .comunidad {
     border: 1.5px solid currentColor;
     color: var(--df-bone);
-  }
-
-  .categoria {
-    background: var(--acento);
-    color: var(--acento-texto);
-    box-shadow: var(--gota);
   }
 
   .nombre {

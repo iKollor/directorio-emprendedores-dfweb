@@ -291,9 +291,8 @@ const lunas = escenas.map(({ e }) => generarBlob(`luna-${e.slug}`, { lados: 7, i
             inert={i !== 0}
             style={`--acento:${cat.color}; --acento-texto:${cat.colorTexto};`}
           >
-            <span class="cat">{cat.etiqueta}</span>
             <strong data-viaja="nombre">{e.nombre}</strong>
-            <span class="oficio">{e.emprendimiento}</span>
+            <span class="oficio con-acento">{e.emprendimiento || cat.etiqueta}</span>
             <span class="ir" aria-hidden="true"><span class="pincel">{conocelo}</span> →</span>
           </a>
         ))}
@@ -615,18 +614,6 @@ const lunas = escenas.map(({ e }) => generarBlob(`luna-${e.slug}`, { lados: 7, i
     visibility: hidden;
   }
 
-  .cat {
-    width: fit-content;
-    margin-bottom: 0.35rem;
-    padding: 0.15em 0.7em;
-    border-radius: var(--radio-pildora);
-    background: var(--acento);
-    color: var(--acento-texto);
-    box-shadow: var(--gota);
-    font-size: 0.75rem;
-    font-weight: 700;
-  }
-
   .rotulo strong {
     /* Ceñido al texto: es la caja que vuela hasta la ficha (lib/viaje.ts). */
     width: fit-content;
@@ -677,11 +664,6 @@ const lunas = escenas.map(({ e }) => generarBlob(`luna-${e.slug}`, { lados: 7, i
 
     .rotulo {
       padding: 0.6rem 0.85rem 0.7rem;
-    }
-
-    .cat {
-      margin-bottom: 0.2rem;
-      font-size: 0.68rem;
     }
 
     .rotulo strong {
@@ -1535,7 +1517,6 @@ const lunas = escenas.map(({ e }) => generarBlob(`luna-${e.slug}`, { lados: 7, i
         // En el teléfono la gota lleva su cartel: el mismo de aquí.
         cartel: rotulos[i]
           ? {
-              categoria: rotulos[i]!.querySelector(".cat")?.textContent?.trim() ?? "",
               oficio: rotulos[i]!.querySelector(".oficio")?.textContent?.trim() ?? "",
               color: rotulos[i]!.style.getPropertyValue("--acento"),
               colorTexto: rotulos[i]!.style.getPropertyValue("--acento-texto"),

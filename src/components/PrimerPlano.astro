@@ -67,9 +67,8 @@ const t = sitio.reproductor;
     persona se abrió desde su retrato, que sigue ahí detrás.
   */}
   <a class="cartel" data-cartel hidden>
-    <span class="categoria" data-cartel-categoria></span>
     <strong data-cartel-nombre></strong>
-    <span class="oficio" data-cartel-oficio></span>
+    <span class="oficio con-acento" data-cartel-oficio></span>
     <span class="ir" aria-hidden="true"><span class="pincel">{sitio.listado.conocelo}</span> →</span>
   </a>
 
@@ -636,17 +635,6 @@ const t = sitio.reproductor;
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.9),
       0 1rem 2rem -0.8rem rgb(0 0 40 / 0.75);
-  }
-
-  .cartel .categoria {
-    padding: 0.2em 0.75em;
-    border-radius: var(--radio-pildora);
-    background: var(--acento, var(--df-yellow));
-    color: var(--acento-texto, var(--df-blue-deep));
-    box-shadow: var(--gota);
-    font-size: 0.75rem;
-    font-weight: 700;
-    line-height: 1.4;
   }
 
   .cartel strong {

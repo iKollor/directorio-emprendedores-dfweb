@@ -307,6 +307,12 @@ en `src/lib/directorio.ts`. Al añadir una foto, hay que ponerlo.
 No usar:
 
 - Varias transiciones distintas para lo mismo, o elegidas al azar.
+- Dos textos que dicen lo mismo. Los carteles (hero, reproductor, tarjetas
+  y ficha) llevaban la píldora de la categoría ("Confección y textil") y,
+  debajo, el oficio ("Confección y costura"). Ahora va una sola línea, el
+  oficio, con el color de la categoría en un punto delante (`.con-acento`
+  en `tokens.css`); sin oficio, la categoría. Quien aún no tiene ficha solo
+  lleva la nota de que pronto la tendrá, sin la píldora "Próximamente".
 - Trazos o líneas curvas de fondo (el arco de Diseña Futuro): se pidió
   quitarlos. Solo formas llenas.
 - La letra a pincel en textos para leer, en botones o en letra pequeña.

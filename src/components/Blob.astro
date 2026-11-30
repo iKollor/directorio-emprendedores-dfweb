@@ -289,8 +289,8 @@ const desfaseRetrato = (retrato.rotacion + 7) * 1.7;
           nombre: blob.dataset.nombre ?? "",
           // Ya se está en su ficha: el cartel dice quién es, sin enlace.
           cartel: {
-            categoria: blob.dataset.categoria ?? "",
-            oficio: blob.dataset.oficio ?? "",
+            // Una línea: el oficio (o, si no lo hay, la categoría).
+            oficio: blob.dataset.oficio || blob.dataset.categoria || "",
             color: blob.dataset.color ?? "",
             colorTexto: blob.dataset.colorTexto ?? "",
             href: null,

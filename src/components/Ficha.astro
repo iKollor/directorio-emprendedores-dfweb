@@ -104,13 +104,17 @@ const datosEstructurados = {
       </div>
 
       <div class="texto">
-        <p class="etiquetas" data-anim="pop" data-anim-hijos data-anim-retraso="0.15">
-          {MOSTRAR_COMUNIDAD && <span class="pildora comunidad">{e.comunidad}</span>}
-          <span class="pildora categoria">{cat.etiqueta}</span>
-        </p>
+        {
+          MOSTRAR_COMUNIDAD && (
+            <p class="etiquetas" data-anim="pop" data-anim-hijos data-anim-retraso="0.15">
+              <span class="pildora comunidad">{e.comunidad}</span>
+            </p>
+          )
+        }
 
         <h1 data-viaja="nombre">{e.nombre}</h1>
-        <p class="emprendimiento" data-anim="lineas" data-anim-retraso="0.25">{e.emprendimiento}</p>
+        {/* Una línea: a qué se dedica, con el color de su categoría delante (ver `.con-acento`). */}
+        <p class="emprendimiento con-acento"><span data-anim="lineas" data-anim-retraso="0.25">{e.emprendimiento || cat.etiqueta}</span></p>
 
         <div class="descripcion" data-anim="desenfoque" data-anim-retraso="0.4">
           {e.parrafos.map((p) => <p>{p}</p>)}
@@ -318,12 +322,6 @@ const datosEstructurados = {
 
   .comunidad {
     border: 1.5px solid currentColor;
-  }
-
-  .categoria {
-    background: var(--acento);
-    color: var(--acento-texto);
-    box-shadow: var(--gota);
   }
 
   h1 {
