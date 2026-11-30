@@ -18,5 +18,7 @@ el nombre de cada archivo, un título corto ("Qué se ve") y un texto opcional:
     }
 
 - JPG o WebP, cualquier tamaño: el build genera las versiones optimizadas.
+- Cada foto se muestra en la proporción estándar más cercana a la suya (16:9,
+  1:1, 4:5 o 9:16), recortada desde el centro: lo importante, en medio.
 - Revisar antes de subir que no aparezcan menores de edad ni datos que permitan
   ubicar el negocio o la vivienda (fachadas, letreros con dirección, placas).

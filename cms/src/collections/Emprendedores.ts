@@ -201,6 +201,10 @@ export const Emprendedores: CollectionConfig = {
           required: true,
           label: 'Foto',
           filterOptions: soloFotos,
+          admin: {
+            description:
+              'Se muestra en la proporción más cercana a la suya: 16:9, 1:1, 4:5 o 9:16, recortando lo mínimo. Si hay algo que no debe quedar fuera, ábrela con Editar imagen y arrastra el punto hasta ahí.',
+          },
         },
         {
           name: 'titulo',

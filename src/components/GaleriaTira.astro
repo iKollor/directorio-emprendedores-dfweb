@@ -2,7 +2,7 @@
 /**
  * LAS FOTOS DE SU TRABAJO, EN UNA TIRA. Las fotos van en fila y se arrastran
  * de lado (con el dedo, con el ratón o con las flechas del teclado), cada una
- * con su proporción. La del centro está enfocada; las de los lados asoman
+ * en la proporción estándar más cercana a la suya (16:9, 1:1, 4:5 o 9:16). La del centro está enfocada; las de los lados asoman
  * fuera de foco, en la tinta azul, como todo lo que no recibe atención en el
  * sitio. Debajo de cada foto va su leyenda, que se apaga cuando la foto se
  * aparta (el texto no se desenfoca). Una línea amarilla dice cuánto queda.
@@ -20,6 +20,23 @@ import { trozos } from "../lib/sitio";
 
 type Props = { fotos: FotoGaleria[]; nombre: string; titulo: string };
 const { fotos, nombre, titulo } = Astro.props;
+
+/**
+ * PROPORCIONES ESTÁNDAR. Cada foto se ajusta a la más cercana de estas
+ * (apaisada 16:9, cuadrada 1:1, vertical 4:5 o alta 9:16), recortando lo
+ * mínimo alrededor de su punto de interés. Con la proporción de cada archivo
+ * tal cual, una foto muy estrecha o muy ancha rompía la tira.
+ */
+const PROPORCIONES = [
+  { ancho: 16, alto: 9 },
+  { ancho: 1, alto: 1 },
+  { ancho: 4, alto: 5 },
+  { ancho: 9, alto: 16 },
+];
+const encajar = (w: number, h: number) =>
+  PROPORCIONES.reduce((mejor, p) =>
+    Math.abs(Math.log(p.ancho / p.alto / (w / h))) < Math.abs(Math.log(mejor.ancho / mejor.alto / (w / h))) ? p : mejor,
+  );
 ---
 
 <section class="galeria" aria-labelledby="titulo-galeria" data-galeria>
@@ -37,14 +54,16 @@ const { fotos, nombre, titulo } = Astro.props;
   >
     <ul class="pista" data-pista>
       {
-        fotos.map((g, i) => (
+        fotos.map((g, i) => {
+          const p = encajar(g.foto.width, g.foto.height);
+          return (
           <li
             class="diapositiva"
             role="group"
             aria-roledescription="foto"
             aria-label={`${i + 1} de ${fotos.length}`}
             data-diapositiva
-            style={`--proporcion:${g.foto.width} / ${g.foto.height}; --r:${(g.foto.width / g.foto.height).toFixed(4)};`}
+            style={`--proporcion:${p.ancho} / ${p.alto}; --r:${(p.ancho / p.alto).toFixed(4)}; --foco:${(g.foco.x * 100).toFixed(1)}% ${(g.foco.y * 100).toFixed(1)}%;`}
           >
             <figure>
               <div class="hueco">
@@ -68,7 +87,8 @@ const { fotos, nombre, titulo } = Astro.props;
               )}
             </figure>
           </li>
-        ))
+          );
+        })
       }
     </ul>
   </div>
@@ -149,13 +169,14 @@ const { fotos, nombre, titulo } = Astro.props;
   }
 
   /*
-   * Cada foto con su forma: tan alta como la tira o, si es apaisada y no
-   * cabe a lo ancho, más baja. Todas se apoyan abajo, así las leyendas
-   * empiezan a la misma altura.
+   * Cada foto en su proporción: tan alta como la tira o, si es apaisada y no
+   * cabe a lo ancho, más baja. Todas van centradas en la franja (se pidió
+   * así), y la franja mide lo mismo para todas: las leyendas empiezan a la
+   * misma altura.
    */
   .hueco {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     height: var(--alto);
   }
 
@@ -174,6 +195,8 @@ const { fotos, nombre, titulo } = Astro.props;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    /* El recorte, alrededor del punto de interés (el que se marca en el panel). */
+    object-position: var(--foco, 50% 50%);
     user-select: none;
     -webkit-user-drag: none;
     /* Fuera de foco al apartarse, como una lente (--fuera la pone el script). */

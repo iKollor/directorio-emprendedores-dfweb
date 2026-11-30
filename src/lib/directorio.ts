@@ -79,8 +79,14 @@ export type Emprendedor = {
   galeria: FotoGaleria[];
 };
 
-/** Una foto de su trabajo: qué se ve (título corto) y una leyenda opcional. */
-export type FotoGaleria = { foto: Foto; titulo: string; texto: string };
+/**
+ * Una foto de su trabajo: qué se ve (título corto), una leyenda opcional y
+ * el punto que importa (0 a 1; por defecto el centro). La tira la ajusta a
+ * una proporción estándar y recorta alrededor de ese punto.
+ */
+export type FotoGaleria = { foto: Foto; titulo: string; texto: string; foco: { x: number; y: number } };
+
+const CENTRO = { x: 0.5, y: 0.5 };
 
 /**
  * Una foto del repositorio (importada, `ImageMetadata`) o una subida al panel
@@ -197,7 +203,7 @@ function buscarGaleria(slug: string): FotoGaleria[] {
     .sort()
     .map((ruta) => {
       const leyenda = leyendas[ruta.split("/").pop()!] ?? {};
-      return { foto: ARCHIVOS_PRODUCTO[ruta]!.default, titulo: leyenda.titulo?.trim() ?? "", texto: leyenda.texto?.trim() ?? "" };
+      return { foto: ARCHIVOS_PRODUCTO[ruta]!.default, titulo: leyenda.titulo?.trim() ?? "", texto: leyenda.texto?.trim() ?? "", foco: CENTRO };
     });
 }
 
@@ -363,7 +369,13 @@ function deCms(doc: DocCms): Emprendedor | null {
       ? []
       : (doc.galeria ?? []).flatMap((g) => {
           const foto = fotoDeCms(g.foto);
-          return foto ? [{ foto, titulo: g.titulo?.trim() ?? "", texto: g.texto?.trim() ?? "" }] : [];
+          const m = esMedio(g.foto) ? g.foto : null;
+          // El punto focal que se marca en el panel ("Editar imagen"), de 0 a 100.
+          const foco =
+            m && typeof m.focalX === "number" && typeof m.focalY === "number"
+              ? { x: m.focalX / 100, y: m.focalY / 100 }
+              : CENTRO;
+          return foto ? [{ foto, titulo: g.titulo?.trim() ?? "", texto: g.texto?.trim() ?? "", foco }] : [];
         }),
   };
 }

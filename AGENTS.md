@@ -155,8 +155,11 @@ lleva a todo lo ancho y quien todavía no (sale con sus iniciales) va en una
 fila corta, con las iniciales al lado del cartel.
 
 **La galería de la ficha: una tira, sin gotas.** Las fotos de su trabajo
-van en una tira que se desliza de lado (`GaleriaTira.astro`), cada una con
-su proporción y su leyenda debajo (título en grueso, texto en fino; en el
+van en una tira que se desliza de lado (`GaleriaTira.astro`), cada una en
+la proporción estándar más cercana a la suya (16:9, 1:1, 4:5 o 9:16; se
+pidió así: con la de cada archivo, una foto muy estrecha rompía la tira),
+recortada alrededor del punto que se marca en el panel, centrada en la franja
+de la tira, y con su leyenda debajo (todas las leyendas a la misma altura) (título en grueso, texto en fino; en el
 panel, cada foto con su "Qué se ve" y su leyenda). La del centro está
 enfocada; las de los lados asoman fuera de foco, en la tinta azul, y su
 leyenda se apaga (el texto no se desenfoca). Una línea amarilla dice cuánto
