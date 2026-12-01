@@ -1,18 +1,26 @@
 ---
 /**
- * LAS FOTOS DE SU TRABAJO, EN UNA TIRA. Las fotos van en fila y se arrastran
- * de lado (con el dedo, con el ratón o con las flechas del teclado), cada una
- * en la proporción estándar más cercana a la suya (16:9, 1:1, 4:5 o 9:16). La del centro está enfocada; las de los lados asoman
- * fuera de foco, en la tinta azul, como todo lo que no recibe atención en el
- * sitio. Debajo de cada foto va su leyenda, que se apaga cuando la foto se
- * aparta (el texto no se desenfoca). Una línea amarilla dice cuánto queda.
+ * LAS FOTOS DE SU TRABAJO, EN UNA TIRA SIN FIN. Las fotos van en fila y la
+ * fila no se acaba: después de la última vuelve la primera, hacia los dos
+ * lados. Cada foto va en la proporción estándar más cercana a la suya (16:9,
+ * 1:1, 4:5 o 9:16). La del centro está enfocada; las de los lados, fuera de
+ * foco en la tinta azul, como todo lo que no recibe atención en el sitio.
+ * Debajo de cada foto va su leyenda, que se apaga cuando la foto se aparta
+ * (el texto no se desenfoca). Una línea amarilla dice por cuál se va.
+ *
+ * SE MUEVE COMO UNA COSA FÍSICA: se arrastra (con el dedo o con el ratón) y,
+ * al soltarla, sigue con la velocidad que llevaba y se posa en la foto más
+ * cercana con la curva del sitio. También con la rueda o el trackpad de lado,
+ * con las flechas del teclado y tocando una foto de los lados. Mientras corre
+ * deprisa, toda la tira pierde un poco de foco y lo recupera al pararse, como
+ * una lente que no da abasto: es el único "efecto" y es óptico.
  *
  * Sin gotas: aquí no hay silueta de blob (se pidió así); las fotos son
  * rectángulos de esquinas suaves con un filo de luz arriba a la izquierda.
  *
- * Tocar una foto de los lados la trae al centro. El desplazamiento es el
- * nativo del navegador (con imán al centro de cada foto): funciona igual en
- * el iPhone, con lectores de pantalla y sin JavaScript.
+ * Sin JavaScript, la tira es una fila con desplazamiento nativo. Con él, las
+ * copias que la hacen infinita no existen para los lectores de pantalla ni
+ * para el teclado.
  */
 import { Image } from "astro:assets";
 import { paraImage, type FotoGaleria } from "../lib/directorio";
@@ -57,40 +65,41 @@ const encajar = (w: number, h: number) =>
         fotos.map((g, i) => {
           const p = encajar(g.foto.width, g.foto.height);
           return (
-          <li
-            class="diapositiva"
-            role="group"
-            aria-roledescription="foto"
-            aria-label={`${i + 1} de ${fotos.length}`}
-            data-diapositiva
-            style={`--proporcion:${p.ancho} / ${p.alto}; --r:${(p.ancho / p.alto).toFixed(4)}; --foco:${(g.foco.x * 100).toFixed(1)}% ${(g.foco.y * 100).toFixed(1)}%;`}
-          >
-            <figure>
-              <div class="hueco">
-              <div class="marco">
-                <Image
-                  {...paraImage(g.foto)}
-                  alt={g.titulo ? `${g.titulo}. Trabajo de ${nombre}` : `Trabajo de ${nombre}, foto ${i + 1} de ${fotos.length}`}
-                  widths={[480, 800, 1200]}
-                  sizes="(max-width: 767px) 80vw, 46vw"
-                  loading={i < 2 ? "eager" : "lazy"}
-                  decoding="async"
-                  draggable="false"
-                />
-              </div>
-              </div>
-              {(g.titulo || g.texto) && (
-                <figcaption>
-                  {g.titulo && <strong>{g.titulo}</strong>}
-                  {g.texto && <span>{g.texto}</span>}
-                </figcaption>
-              )}
-            </figure>
-          </li>
+            <li
+              class="diapositiva"
+              role="group"
+              aria-roledescription="foto"
+              aria-label={`${i + 1} de ${fotos.length}`}
+              data-diapositiva={i}
+              style={`--proporcion:${p.ancho} / ${p.alto}; --r:${(p.ancho / p.alto).toFixed(4)}; --foco:${(g.foco.x * 100).toFixed(1)}% ${(g.foco.y * 100).toFixed(1)}%;`}
+            >
+              <figure>
+                <div class="hueco">
+                  <div class="marco">
+                    <Image
+                      {...paraImage(g.foto)}
+                      alt={g.titulo ? `${g.titulo}. Trabajo de ${nombre}` : `Trabajo de ${nombre}, foto ${i + 1} de ${fotos.length}`}
+                      widths={[480, 800, 1200]}
+                      sizes="(max-width: 767px) 80vw, 40vw"
+                      loading={i < 3 ? "eager" : "lazy"}
+                      decoding="async"
+                      draggable="false"
+                    />
+                  </div>
+                </div>
+                {(g.titulo || g.texto) && (
+                  <figcaption>
+                    {g.titulo && <strong>{g.titulo}</strong>}
+                    {g.texto && <span>{g.texto}</span>}
+                  </figcaption>
+                )}
+              </figure>
+            </li>
           );
         })
       }
     </ul>
+    <p class="solo-lectores" aria-live="polite" data-anuncio></p>
   </div>
 
   {
@@ -122,18 +131,35 @@ const encajar = (w: number, h: number) =>
   }
 
   .tira {
+    /* En el teléfono, una foto grande; en pantallas anchas, más pequeñas: se ven tres o cuatro. */
     --alto: clamp(260px, 56vh, 520px);
+    /* Sin JavaScript: desplazamiento nativo. */
     overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
     scrollbar-width: none;
-    /* Se arrastra de lado; el dedo sigue pudiendo bajar por la página. */
-    touch-action: pan-x pan-y;
     outline: none;
+  }
+
+  @media (min-width: 900px) {
+    .tira {
+      --alto: clamp(300px, 46vh, 470px);
+    }
   }
 
   .tira::-webkit-scrollbar {
     display: none;
+  }
+
+  /* Con JavaScript: la tira sin fin, que se arrastra. */
+  .tira[data-viva] {
+    overflow: hidden;
+    cursor: grab;
+    /* De arriba abajo, el dedo sigue moviendo la página. */
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .tira[data-arrastrando] {
+    cursor: grabbing;
   }
 
   .tira:focus-visible .diapositiva[data-centro] .marco {
@@ -141,27 +167,24 @@ const encajar = (w: number, h: number) =>
     outline-offset: 4px;
   }
 
-  .tira[data-arrastrando] {
-    scroll-snap-type: none;
-    cursor: grabbing;
-  }
-
   .pista {
     display: flex;
     align-items: flex-start;
-    gap: clamp(0.9rem, 2.4vw, 1.75rem);
+    gap: clamp(0.9rem, 2vw, 1.75rem);
     width: max-content;
     margin: 0;
-    /* El primero y el último también pueden quedar en el centro (lo ajusta el script). */
     padding: 0.5rem var(--gutter) 1.5rem;
     list-style: none;
+  }
+
+  .tira[data-viva] .pista {
+    padding-inline: 0;
+    will-change: transform;
   }
 
   .diapositiva {
     --fuera: 0;
     flex: none;
-    scroll-snap-align: center;
-    cursor: grab;
   }
 
   figure {
@@ -199,6 +222,7 @@ const encajar = (w: number, h: number) =>
     object-position: var(--foco, 50% 50%);
     user-select: none;
     -webkit-user-drag: none;
+    pointer-events: none;
     /* Fuera de foco al apartarse, como una lente (--fuera la pone el script). */
     filter: blur(calc(var(--fuera) * 7px)) saturate(calc(1 - var(--fuera) * 0.5));
     transform: scale(calc(1 + var(--fuera) * 0.06));
@@ -221,7 +245,7 @@ const encajar = (w: number, h: number) =>
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    max-width: min(82vw, 34rem);
+    max-width: min(82vw, 30rem);
     margin-top: 1rem;
     /* La leyenda no se desenfoca: se apaga. */
     opacity: calc(1 - var(--fuera) * 1.4);
@@ -243,8 +267,8 @@ const encajar = (w: number, h: number) =>
   .avance {
     position: relative;
     height: 3px;
-    margin: 0.5rem var(--gutter) 0;
-    max-width: 28rem;
+    margin: 0.5rem auto 0;
+    width: min(calc(100% - 2 * var(--gutter)), 18rem);
     border-radius: 3px;
     background: rgb(239 238 237 / 0.25);
     overflow: hidden;
@@ -258,17 +282,28 @@ const encajar = (w: number, h: number) =>
     background: var(--df-yellow);
     transform-origin: 0 50%;
     transform: scaleX(var(--avance, 0));
+    transition: transform var(--dur-media) var(--ease-suave);
   }
 
   @media (prefers-reduced-motion: reduce) {
     .marco :global(img) {
       transform: none;
     }
+
+    .avance span {
+      transition: none;
+    }
   }
 </style>
 
 <script>
+  import { gsap } from "gsap";
+  import { sinMovimiento } from "../lib/scroll";
+
   let soltar: (() => void) | null = null;
+
+  /** Resto siempre positivo: la tira da la vuelta. */
+  const modulo = (a: number, b: number) => ((a % b) + b) % b;
 
   function iniciar() {
     soltar?.();
@@ -276,144 +311,306 @@ const encajar = (w: number, h: number) =>
     const tira = document.querySelector<HTMLElement>("[data-tira]");
     const pista = tira?.querySelector<HTMLElement>("[data-pista]");
     if (!tira || !pista) return;
-    const diapositivas = [...pista.querySelectorAll<HTMLElement>("[data-diapositiva]")];
-    if (diapositivas.length === 0) return;
+    const originales = [...pista.querySelectorAll<HTMLElement>("[data-diapositiva]")];
+    const n = originales.length;
+    if (n === 0) return;
     const avance = document.querySelector<HTMLElement>("[data-avance]");
+    const anuncio = tira.querySelector<HTMLElement>("[data-anuncio]");
     const control = new AbortController();
     const { signal } = control;
+    const quieto = sinMovimiento();
 
-    /** El primero y el último también pueden quedar en el centro. */
-    const ajustarBordes = () => {
-      const ancho = tira.clientWidth;
-      const primero = diapositivas[0]!.offsetWidth;
-      const ultimo = diapositivas.at(-1)!.offsetWidth;
-      pista.style.paddingInlineStart = `${Math.max(0, (ancho - primero) / 2)}px`;
-      pista.style.paddingInlineEnd = `${Math.max(0, (ancho - ultimo) / 2)}px`;
-    };
+    tira.setAttribute("data-viva", "");
 
-    let centro = -1;
-    let pendiente = false;
-    /** El foco de cada foto según lo lejos que está del centro. */
-    const pintar = () => {
-      pendiente = false;
-      const mitad = tira.scrollLeft + tira.clientWidth / 2;
-      let cerca = 0;
-      let menor = Infinity;
-      diapositivas.forEach((d, i) => {
-        const medio = d.offsetLeft + d.offsetWidth / 2;
-        const distancia = Math.abs(medio - mitad);
-        if (distancia < menor) {
-          menor = distancia;
-          cerca = i;
-        }
-        const fuera = Math.min(1, distancia / Math.max(1, d.offsetWidth * 0.75));
-        const valor = (Math.round(fuera * 40) / 40).toString();
-        if (d.style.getPropertyValue("--fuera") !== valor) d.style.setProperty("--fuera", valor);
+    // ---- Las copias que la hacen infinita -----------------------------------
+    // Delante y detrás del juego original van tantos juegos copiados como
+    // hagan falta para cubrir la pantalla por los dos lados. Las copias no
+    // existen para los lectores de pantalla ni para el teclado.
+    let copias: HTMLElement[] = [];
+    let todas: HTMLElement[] = originales;
+    let anchoJuego = 1;
+    let inicioOriginal = 0;
+    /** Centro de cada foto, medido desde el principio del juego original. */
+    let centros: number[] = [];
+
+    const copiar = (delante: boolean) => {
+      const juego = originales.map((o) => {
+        const c = o.cloneNode(true) as HTMLElement;
+        c.setAttribute("aria-hidden", "true");
+        c.inert = true;
+        c.removeAttribute("role");
+        c.removeAttribute("aria-roledescription");
+        c.removeAttribute("aria-label");
+        c.querySelectorAll("img").forEach((img) => img.setAttribute("loading", "eager"));
+        return c;
       });
-      if (cerca !== centro) {
-        diapositivas[centro]?.removeAttribute("data-centro");
-        diapositivas[cerca]!.setAttribute("data-centro", "");
-        centro = cerca;
-      }
-      if (avance) {
-        const max = tira.scrollWidth - tira.clientWidth;
-        const parte = 1 / diapositivas.length;
-        const p = max > 0 ? tira.scrollLeft / max : 1;
-        avance.style.setProperty("--avance", (parte + p * (1 - parte)).toFixed(4));
-      }
-    };
-    const pedir = () => {
-      if (pendiente) return;
-      pendiente = true;
-      requestAnimationFrame(pintar);
+      if (delante) pista.prepend(...juego);
+      else pista.append(...juego);
+      copias.push(...juego);
     };
 
-    const irA = (i: number) => {
-      const d = diapositivas[Math.max(0, Math.min(diapositivas.length - 1, i))]!;
-      const destino = d.offsetLeft + d.offsetWidth / 2 - tira.clientWidth / 2;
-      const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      tira.scrollTo({ left: destino, behavior: quieto ? "auto" : "smooth" });
-    };
-
-    // Con el teclado, de foto en foto (las flechas del navegador movían unos píxeles).
-    tira.addEventListener(
-      "keydown",
-      (e) => {
-        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-          e.preventDefault();
-          irA(centro + (e.key === "ArrowRight" ? 1 : -1));
-        } else if (e.key === "Home" || e.key === "End") {
-          e.preventDefault();
-          irA(e.key === "Home" ? 0 : diapositivas.length - 1);
+    const medir = () => {
+      copias.forEach((c) => c.remove());
+      copias = [];
+      if (n > 1) {
+        const hueco = parseFloat(getComputedStyle(pista).columnGap) || 0;
+        const juegoAncho = originales.reduce((s, o) => s + o.offsetWidth + hueco, 0);
+        const veces = Math.max(1, Math.ceil(tira.clientWidth / Math.max(1, juegoAncho)) + 1);
+        for (let k = 0; k < veces; k++) {
+          copiar(true);
+          copiar(false);
         }
-      },
-      { signal },
-    );
+      }
+      todas = [...pista.querySelectorAll<HTMLElement>("[data-diapositiva]")];
+      const hueco = parseFloat(getComputedStyle(pista).columnGap) || 0;
+      inicioOriginal = originales[0]!.offsetLeft;
+      anchoJuego = n > 1 ? originales.reduce((s, o) => s + o.offsetWidth + hueco, 0) : 1;
+      centros = originales.map((o) => o.offsetLeft - inicioOriginal + o.offsetWidth / 2);
+    };
 
-    // Con el ratón se arrastra (con el dedo ya lo hace el navegador). Un
-    // arrastre corto es un clic: si fue en una foto de los lados, la trae.
-    let inicio: { x: number; scroll: number; id: number } | null = null;
+    // ---- Estado ------------------------------------------------------------
+    /** Qué punto de la tira (en un juego, sin dar la vuelta) está en el centro de la pantalla. */
+    const estado = { p: 0 };
+    let velocidad = 0;
+    let movil: gsap.core.Tween | null = null;
+    let actual = -1;
+
+    /** El centro más cercano a `p` (de cualquier vuelta). */
+    const masCercano = (p: number) => {
+      let mejor = 0;
+      let distancia = Infinity;
+      const base = Math.floor(p / anchoJuego) * anchoJuego;
+      for (const vuelta of [-anchoJuego, 0, anchoJuego]) {
+        for (const c of centros) {
+          const d = Math.abs(base + vuelta + c - p);
+          if (d < distancia) {
+            distancia = d;
+            mejor = base + vuelta + c;
+          }
+        }
+      }
+      return mejor;
+    };
+    const indiceDe = (p: number) => {
+      const enJuego = modulo(p, anchoJuego);
+      let mejor = 0;
+      let distancia = Infinity;
+      centros.forEach((c, i) => {
+        const d = Math.min(Math.abs(c - enJuego), anchoJuego - Math.abs(c - enJuego));
+        if (d < distancia) {
+          distancia = d;
+          mejor = i;
+        }
+      });
+      return mejor;
+    };
+
+    const pintar = () => {
+      const mitad = tira.clientWidth / 2;
+      const desplazamiento = n > 1 ? modulo(estado.p, anchoJuego) : estado.p;
+      const x = mitad - (inicioOriginal + desplazamiento);
+      pista.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+
+      // Deprisa, toda la tira pierde un poco de foco.
+      const prisa = quieto ? 0 : Math.min(0.45, Math.abs(velocidad) / 6000);
+      for (const d of todas) {
+        const centro = d.offsetLeft + x + d.offsetWidth / 2;
+        if (centro < -d.offsetWidth || centro > tira.clientWidth + d.offsetWidth) continue;
+        // Las de al lado, a medio enfocar; las lejanas, del todo fuera de foco.
+        const fuera = Math.min(1, Math.abs(centro - mitad) / Math.max(1, tira.clientWidth * 0.55));
+        const valor = (Math.round(Math.min(1, Math.max(fuera, prisa)) * 40) / 40).toString();
+        if (d.style.getPropertyValue("--fuera") !== valor) d.style.setProperty("--fuera", valor);
+      }
+
+      const i = indiceDe(estado.p);
+      if (i !== actual) {
+        todas.forEach((d) => d.toggleAttribute("data-centro", false));
+        originales[i]!.setAttribute("data-centro", "");
+        actual = i;
+        avance?.style.setProperty("--avance", ((i + 1) / n).toFixed(4));
+        if (anuncio) {
+          const leyenda = originales[i]!.querySelector("figcaption strong")?.textContent ?? "";
+          anuncio.textContent = `${i + 1} de ${n}${leyenda ? `: ${leyenda}` : ""}`;
+        }
+      }
+    };
+
+    /** Va hasta `destino` con la curva del sitio (o en el acto, con movimiento reducido). */
+    const irHasta = (destino: number, segundos = 0.9) => {
+      movil?.kill();
+      if (quieto) {
+        estado.p = destino;
+        velocidad = 0;
+        pintar();
+        return;
+      }
+      let antes = estado.p;
+      let tiempo = performance.now();
+      movil = gsap.to(estado, {
+        p: destino,
+        duration: segundos,
+        ease: "expo.out",
+        onUpdate: () => {
+          const ahora = performance.now();
+          velocidad = ((estado.p - antes) / Math.max(1, ahora - tiempo)) * 1000;
+          antes = estado.p;
+          tiempo = ahora;
+          pintar();
+        },
+        onComplete: () => {
+          velocidad = 0;
+          pintar();
+        },
+      });
+    };
+    const irA = (paso: number) => {
+      const aqui = masCercano(estado.p);
+      const i = indiceDe(aqui);
+      const siguiente = modulo(i + paso, n);
+      // El camino corto en la dirección pedida.
+      let destino = aqui + (centros[siguiente]! - centros[i]!);
+      if (paso > 0 && destino <= aqui) destino += anchoJuego;
+      if (paso < 0 && destino >= aqui) destino -= anchoJuego;
+      irHasta(destino, 0.8);
+    };
+
+    // ---- Arrastrar (dedo y ratón), con inercia --------------------------------
+    let toque: { x: number; y: number; p: number; id: number; t: number } | null = null;
     let arrastrado = false;
+    let muestras: { x: number; t: number }[] = [];
     tira.addEventListener(
       "pointerdown",
       (e) => {
-        if (e.pointerType !== "mouse" || e.button !== 0) return;
-        inicio = { x: e.clientX, scroll: tira.scrollLeft, id: e.pointerId };
+        if (n < 2 || (e.pointerType === "mouse" && e.button !== 0)) return;
+        movil?.kill();
+        toque = { x: e.clientX, y: e.clientY, p: estado.p, id: e.pointerId, t: performance.now() };
         arrastrado = false;
+        muestras = [{ x: e.clientX, t: performance.now() }];
       },
       { signal },
     );
     tira.addEventListener(
       "pointermove",
       (e) => {
-        if (!inicio || e.pointerId !== inicio.id) return;
-        const dx = e.clientX - inicio.x;
-        if (!arrastrado && Math.abs(dx) > 6) {
+        if (!toque || e.pointerId !== toque.id) return;
+        const dx = e.clientX - toque.x;
+        if (!arrastrado) {
+          if (Math.abs(dx) < 6) return;
+          // De arriba abajo es la página: la tira no se lo queda.
+          if (Math.abs(e.clientY - toque.y) > Math.abs(dx)) {
+            toque = null;
+            return;
+          }
           arrastrado = true;
           tira.setPointerCapture(e.pointerId);
           tira.setAttribute("data-arrastrando", "");
         }
-        if (arrastrado) tira.scrollLeft = inicio.scroll - dx;
+        const ahora = performance.now();
+        muestras.push({ x: e.clientX, t: ahora });
+        muestras = muestras.filter((m) => ahora - m.t < 100);
+        const primera = muestras[0]!;
+        velocidad = -((e.clientX - primera.x) / Math.max(1, ahora - primera.t)) * 1000;
+        estado.p = toque.p - dx;
+        pintar();
       },
       { signal },
     );
-    const soltarRaton = () => {
-      if (!inicio) return;
-      inicio = null;
-      if (arrastrado) {
-        tira.removeAttribute("data-arrastrando");
-        // Al soltar, se asienta en la foto más cercana.
-        requestAnimationFrame(() => irA(centro));
-      }
+    const soltarDedo = () => {
+      if (!toque) return;
+      toque = null;
+      if (!arrastrado) return;
+      tira.removeAttribute("data-arrastrando");
+      // Sigue con la velocidad que llevaba y se posa en la foto más cercana.
+      const lanzado = estado.p + velocidad * 0.32;
+      const destino = masCercano(lanzado);
+      const segundos = Math.min(1.5, Math.max(0.7, Math.abs(destino - estado.p) / 1400));
+      irHasta(destino, segundos);
     };
-    tira.addEventListener("pointerup", soltarRaton, { signal });
-    tira.addEventListener("pointercancel", soltarRaton, { signal });
+    tira.addEventListener("pointerup", soltarDedo, { signal });
+    tira.addEventListener("pointercancel", soltarDedo, { signal });
+
+    // Un toque en una foto de los lados la trae; un arrastre no es un toque.
     tira.addEventListener(
       "click",
       (e) => {
         if (arrastrado) {
           arrastrado = false;
+          e.preventDefault();
           return;
         }
-        const d = (e.target as HTMLElement).closest<HTMLElement>("[data-diapositiva]");
-        const i = d ? diapositivas.indexOf(d) : -1;
-        if (i >= 0 && i !== centro) irA(i);
+        // Por la posición, no por el destino del clic: las copias son inertes
+        // y no reciben clics, pero también se pueden tocar.
+        const d = todas.find((x) => {
+          const r = x.querySelector(".marco")!.getBoundingClientRect();
+          return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+        });
+        if (!d) return;
+        const centro = d.offsetLeft + d.offsetWidth / 2;
+        const enPantalla = centro - (inicioOriginal + modulo(estado.p, anchoJuego));
+        if (Math.abs(enPantalla) > 4) irHasta(estado.p + enPantalla, 0.9);
       },
       { signal },
     );
 
-    tira.addEventListener("scroll", pedir, { passive: true, signal });
+    // ---- Rueda y trackpad de lado (de arriba abajo sigue siendo la página) ----
+    let posar: ReturnType<typeof setTimeout> | null = null;
+    tira.addEventListener(
+      "wheel",
+      (e) => {
+        if (n < 2 || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        movil?.kill();
+        estado.p += e.deltaX;
+        velocidad = e.deltaX * 60;
+        pintar();
+        if (posar) clearTimeout(posar);
+        posar = setTimeout(() => irHasta(masCercano(estado.p), 0.8), 140);
+      },
+      { passive: false, signal },
+    );
+
+    // ---- Teclado --------------------------------------------------------------
+    tira.addEventListener(
+      "keydown",
+      (e) => {
+        if (n < 2) return;
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          irA(e.key === "ArrowRight" ? 1 : -1);
+        }
+      },
+      { signal },
+    );
+
+    // ---- Montaje ----------------------------------------------------------------
+    const montar = () => {
+      const i = actual >= 0 ? actual : 0;
+      medir();
+      estado.p = centros[i] ?? 0;
+      actual = -1;
+      pintar();
+    };
+    let ancho = tira.clientWidth;
     const vigia = new ResizeObserver(() => {
-      ajustarBordes();
-      pedir();
+      if (Math.abs(tira.clientWidth - ancho) < 2) return;
+      ancho = tira.clientWidth;
+      montar();
     });
     vigia.observe(tira);
-    ajustarBordes();
-    pintar();
+    // El tamaño de cada foto lo fija su proporción, no la imagen: se puede
+    // medir sin esperar a que carguen. Con las fuentes cambia la leyenda.
+    montar();
+    void document.fonts?.ready.then(() => !signal.aborted && montar());
 
     soltar = () => {
       control.abort();
       vigia.disconnect();
+      movil?.kill();
+      if (posar) clearTimeout(posar);
+      copias.forEach((c) => c.remove());
+      tira.removeAttribute("data-viva");
+      pista.style.transform = "";
     };
   }
 

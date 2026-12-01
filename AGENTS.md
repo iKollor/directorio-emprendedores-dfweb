@@ -165,9 +165,16 @@ enfocada; las de los lados asoman fuera de foco, en la tinta azul, y su
 leyenda se apaga (el texto no se desenfoca). Una línea amarilla dice cuánto
 queda. Aquí NO hay silueta de gota: se probó y se pidió quitarla, "usar ese
 blob a cada rato" cansa. Por eso es la excepción a "un material": el
-desenfoque de estas fotos es de CSS, no de `tinta.ts`. El desplazamiento es
-el nativo, con imán al centro de cada foto; con el ratón se arrastra, con
-el teclado van las flechas, y tocar una foto de los lados la trae al centro.
+desenfoque de estas fotos es de CSS, no de `tinta.ts`. LA TIRA NO SE ACABA:
+después de la última vuelve la primera, hacia los dos lados (copias inertes,
+que no existen para lectores ni teclado). Se mueve como una cosa física: se
+arrastra con el dedo o el ratón y, al soltarla, sigue con su velocidad y se
+posa en la foto más cercana con `expo.out`; también con la rueda o el
+trackpad de lado (de arriba abajo sigue siendo la página), con las flechas
+y tocando una foto de los lados. Deprisa, toda la tira pierde un poco de
+foco y lo recupera al pararse. En pantallas anchas las fotos son más bajas
+y se ven tres o cuatro (con una sola, grande y pegada a un lado, se pidió
+cambiarla: "no es infinito, no es satisfactorio").
 
 **Una curva.** Todo lo que entra sube un poco y se asienta con `expo.out`
 (`CURVA` en `src/lib/animaciones.ts`). Sin rebotes, giros ni desenfoques de
