@@ -97,6 +97,33 @@ export async function subirVideosConSonido(
   return ids
 }
 
+/**
+ * Las fotos de su trabajo de `assets/productos/<slug>/`, en orden de nombre,
+ * con su leyenda del `leyendas.json` de la misma carpeta (si lo hay).
+ */
+export async function subirGaleria(
+  payload: Payload,
+  raiz: string,
+  slug: string,
+  req?: PayloadRequest,
+): Promise<{ foto: number; titulo?: string; texto?: string }[]> {
+  const carpeta = path.join(raiz, 'assets', 'productos', slug)
+  if (!fs.existsSync(carpeta)) return []
+  const rutaLeyendas = path.join(carpeta, 'leyendas.json')
+  const leyendas = (fs.existsSync(rutaLeyendas) ? JSON.parse(fs.readFileSync(rutaLeyendas, 'utf8')) : {}) as Record<
+    string,
+    { titulo?: string; texto?: string }
+  >
+  const fotos = []
+  for (const archivo of fs.readdirSync(carpeta).sort()) {
+    if (!/\.(jpe?g|png|webp)$/i.test(archivo)) continue
+    const medio = await payload.create({ collection: 'medios', data: {}, filePath: path.join(carpeta, archivo), req })
+    const leyenda = leyendas[archivo] ?? {}
+    fotos.push({ foto: medio.id as number, titulo: leyenda.titulo, texto: leyenda.texto })
+  }
+  return fotos
+}
+
 /** La carpeta de la semilla: `src` del sitio en local, `/semilla` en el servidor. */
 export const raizSemilla = () => path.resolve(process.env.SEMILLA_DIR || '../src')
 
@@ -179,6 +206,7 @@ export async function sembrar(payload: Payload) {
         foto,
         video: pendiente ? undefined : await subirVideo(payload, raiz, crudo.slug),
         videoSonido: pendiente ? undefined : await subirVideosConSonido(payload, raiz, crudo.slug),
+        galeria: pendiente ? undefined : await subirGaleria(payload, raiz, crudo.slug),
         _status: crudo.publicado ? 'published' : 'draft',
       },
     })

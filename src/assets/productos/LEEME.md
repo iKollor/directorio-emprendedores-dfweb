@@ -22,3 +22,11 @@ el nombre de cada archivo, un título corto ("Qué se ve") y un texto opcional:
   1:1, 4:5 o 9:16), recortada desde el centro: lo importante, en medio.
 - Revisar antes de subir que no aparezcan menores de edad ni datos que permitan
   ubicar el negocio o la vivienda (fachadas, letreros con dirección, placas).
+
+Con el panel en marcha, las fotos de esta carpeta son solo la semilla: se
+cargan en la ficha de cada persona al crear la base y, en un panel que ya
+existía, con la migración `galeria_ejemplos`, que solo las sube a quien aún
+no tenga ninguna. Después se cambian desde el panel ("Fotos de su trabajo").
+
+Las de `jonathan-gordillo/` son de ejemplo (fotogramas de su entrevista, con
+leyendas inventadas): hay que cambiarlas por fotos reales de su trabajo.
