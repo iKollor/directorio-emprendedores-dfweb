@@ -37,6 +37,7 @@ ENV SEMILLA_DIR=/semilla
 COPY --from=raiz src/data /semilla/data
 COPY --from=raiz src/assets/emprendedores /semilla/assets/emprendedores
 COPY --from=raiz src/assets/videos /semilla/assets/videos
+COPY --from=raiz src/assets/productos /semilla/assets/productos
 COPY --from=raiz public/brand /semilla/brand
 
 USER node

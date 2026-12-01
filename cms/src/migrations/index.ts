@@ -10,6 +10,7 @@ import * as migration_20261125_054543_lema_escuela from './20261125_054543_lema_
 import * as migration_20261125_164052_buscador from './20261125_164052_buscador';
 import * as migration_20261125_172048_reproductor_reiniciar from './20261125_172048_reproductor_reiniciar';
 import * as migration_20261130_223223_galeria_leyendas from './20261130_223223_galeria_leyendas';
+import * as migration_20261201_013000_galeria_ejemplos from './20261201_013000_galeria_ejemplos';
 
 export const migrations = [
   {
@@ -70,6 +71,11 @@ export const migrations = [
   {
     up: migration_20261130_223223_galeria_leyendas.up,
     down: migration_20261130_223223_galeria_leyendas.down,
-    name: '20261130_223223_galeria_leyendas'
+    name: '20261130_223223_galeria_leyendas',
+  },
+  {
+    up: migration_20261201_013000_galeria_ejemplos.up,
+    down: migration_20261201_013000_galeria_ejemplos.down,
+    name: '20261201_013000_galeria_ejemplos',
   },
 ];
