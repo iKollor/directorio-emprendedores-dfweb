@@ -5,8 +5,9 @@
  * lados. Cada foto va en la proporción estándar más cercana a la suya (16:9,
  * 1:1, 4:5 o 9:16). La del centro está enfocada; las de los lados, fuera de
  * foco en la tinta azul, como todo lo que no recibe atención en el sitio.
- * Debajo de cada foto va su leyenda, que se apaga cuando la foto se aparta
- * (el texto no se desenfoca). Una línea amarilla dice por cuál se va.
+ * Debajo de la tira, un solo pie de foto, centrado, con la leyenda de la foto
+ * del centro (el texto no se desenfoca: cambia con la curva del sitio). Una
+ * línea amarilla dice por cuál se va.
  *
  * SE MUEVE COMO UNA COSA FÍSICA: se arrastra (con el dedo o con el ratón) y,
  * al soltarla, sigue con la velocidad que llevaba y se posa en la foto más
@@ -101,6 +102,27 @@ const encajar = (w: number, h: number) =>
     </ul>
     <p class="solo-lectores" aria-live="polite" data-anuncio></p>
   </div>
+
+  {/*
+    EL PIE DE FOTO: uno solo, centrado bajo la tira, con la leyenda de la
+    foto del centro. Debajo de cada foto, una leyenda más ancha que una foto
+    estrecha sobresalía y se metía bajo las vecinas; aquí todas se leen con
+    el mismo ancho cómodo. Las leyendas están apiladas en la misma celda:
+    el pie mide lo que la más larga y nada salta al cambiar. Sin JavaScript
+    no hace falta (cada foto lleva la suya).
+  */}
+  {
+    fotos.some((g) => g.titulo || g.texto) && (
+      <div class="leyendas" aria-hidden="true" hidden data-leyendas>
+        {fotos.map((g, i) => (
+          <p class="leyenda" data-leyenda={i}>
+            {g.titulo && <strong>{g.titulo}</strong>}
+            {g.texto && <span>{g.texto}</span>}
+          </p>
+        ))}
+      </div>
+    )
+  }
 
   {
     fotos.length > 1 && (
@@ -241,33 +263,84 @@ const encajar = (w: number, h: number) =>
       inset -1px -1px 0 rgb(0 0 40 / 0.25);
   }
 
+  /* Sin JavaScript, cada foto con su leyenda debajo, del ancho de la foto. */
   figcaption {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    max-width: min(82vw, 30rem);
+    width: 0;
+    min-width: 100%;
     margin-top: 1rem;
-    /* La leyenda no se desenfoca: se apaga. */
-    opacity: calc(1 - var(--fuera) * 1.4);
   }
 
-  figcaption strong {
+  /* Con la tira viva, la leyenda va en el pie de foto común. */
+  .tira[data-viva] figcaption {
+    display: none;
+  }
+
+  figcaption strong,
+  .leyenda strong {
     font-size: var(--txt-l);
     font-weight: 700;
     line-height: 1.05;
     letter-spacing: -0.01em;
+    text-wrap: balance;
   }
 
-  figcaption span {
+  figcaption span,
+  .leyenda span {
     font-size: var(--txt-m);
     font-weight: 300;
     line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  .leyendas {
+    display: grid;
+    width: min(calc(100% - 2 * var(--gutter)), 34rem);
+    margin: 0.75rem auto 0;
+    text-align: center;
+  }
+
+  .leyendas[hidden] {
+    display: none;
+  }
+
+  /*
+   * Todas en la misma celda; solo se ve la de la foto del centro. La que se
+   * va se apaga deprisa; la que llega entra subiendo un poco, con la curva
+   * del sitio.
+   */
+  .leyenda {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    margin: 0;
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 0.5rem;
+    transition:
+      opacity var(--dur-rapida) ease-out,
+      translate var(--dur-rapida) ease-out,
+      visibility 0s linear var(--dur-rapida);
+  }
+
+  .leyenda[data-activa] {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+    transition:
+      opacity 0.6s var(--ease-suave) 0.08s,
+      translate 0.6s var(--ease-suave) 0.08s,
+      visibility 0s;
   }
 
   .avance {
     position: relative;
     height: 3px;
-    margin: 0.5rem auto 0;
+    margin: 1.25rem auto 0;
     width: min(calc(100% - 2 * var(--gutter)), 18rem);
     border-radius: 3px;
     background: rgb(239 238 237 / 0.25);
@@ -290,8 +363,11 @@ const encajar = (w: number, h: number) =>
       transform: none;
     }
 
-    .avance span {
+    .avance span,
+    .leyenda,
+    .leyenda[data-activa] {
       transition: none;
+      translate: none;
     }
   }
 </style>
@@ -316,6 +392,8 @@ const encajar = (w: number, h: number) =>
     if (n === 0) return;
     const avance = document.querySelector<HTMLElement>("[data-avance]");
     const anuncio = tira.querySelector<HTMLElement>("[data-anuncio]");
+    const leyendas = [...document.querySelectorAll<HTMLElement>("[data-leyendas] [data-leyenda]")];
+    document.querySelector<HTMLElement>("[data-leyendas]")?.removeAttribute("hidden");
     const control = new AbortController();
     const { signal } = control;
     const quieto = sinMovimiento();
@@ -428,6 +506,7 @@ const encajar = (w: number, h: number) =>
         originales[i]!.setAttribute("data-centro", "");
         actual = i;
         avance?.style.setProperty("--avance", ((i + 1) / n).toFixed(4));
+        leyendas.forEach((l, j) => l.toggleAttribute("data-activa", j === i));
         if (anuncio) {
           const leyenda = originales[i]!.querySelector("figcaption strong")?.textContent ?? "";
           anuncio.textContent = `${i + 1} de ${n}${leyenda ? `: ${leyenda}` : ""}`;
@@ -611,6 +690,7 @@ const encajar = (w: number, h: number) =>
       copias.forEach((c) => c.remove());
       tira.removeAttribute("data-viva");
       pista.style.transform = "";
+      document.querySelector<HTMLElement>("[data-leyendas]")?.setAttribute("hidden", "");
     };
   }
 

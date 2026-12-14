@@ -101,7 +101,7 @@ const props = e.fichaPendiente ? {} : { href: `/emprendedores/${e.slug}/` };
         <p class="nota">{textos.notaProximamente}</p>
       ) : (
         <p class="ver" aria-hidden="true">
-          <span class="pincel">{textos.conocelo}</span> <span class="flecha">→</span>
+          <span class="llamada">{textos.conocelo}</span> <span class="flecha">→</span>
         </p>
       )
     }
@@ -298,8 +298,8 @@ const props = e.fichaPendiente ? {} : { href: `/emprendedores/${e.slug}/` };
     }
 
     /* Con el ancho de la tarjeta: en un teléfono estrecho la flecha se salía del cartel. */
-    .tarjeta.sin-foto .ver .pincel {
-      font-size: clamp(1.25rem, 7.6cqi, 1.75rem);
+    .tarjeta.sin-foto .ver .llamada {
+      font-size: clamp(0.95rem, 4.4cqi, 1.15rem);
     }
 
     .tarjeta.sin-foto .nota {
@@ -354,19 +354,18 @@ const props = e.fichaPendiente ? {} : { href: `/emprendedores/${e.slug}/` };
     font-weight: 700;
   }
 
-  /* La llamada va a pincel, como un rótulo; la flecha sigue siendo la del sitio. */
+  /* La llamada, en la letra del sitio y en grueso, con su flecha. */
   .ver {
     display: flex;
     align-items: center;
     gap: 0.45rem;
   }
 
-  .ver .pincel {
-    /* Rótulo grande, pero nunca más ancho que el cartel. */
-    font-size: clamp(1.6rem, 9.4cqi, 3.2rem);
-    line-height: 0.8;
-    /* La letra cuelga un poco: se sube para que la flecha quede a su altura. */
-    padding-block-start: 0.12em;
+  .ver .llamada {
+    /* Nunca más ancha que el cartel. */
+    font-size: clamp(1rem, 5cqi, 1.6rem);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
     /* En una sola línea: partida, la flecha quedaba suelta al borde del cartel. */
     white-space: nowrap;
   }

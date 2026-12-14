@@ -293,7 +293,7 @@ const lunas = escenas.map(({ e }) => generarBlob(`luna-${e.slug}`, { lados: 7, i
           >
             <strong data-viaja="nombre">{e.nombre}</strong>
             <span class="oficio">{e.emprendimiento || cat.etiqueta}</span>
-            <span class="ir" aria-hidden="true"><span class="pincel">{conocelo}</span> →</span>
+            <span class="ir" aria-hidden="true"><span class="llamada">{conocelo}</span> →</span>
           </a>
         ))}
       </div>
@@ -642,10 +642,9 @@ const lunas = escenas.map(({ e }) => generarBlob(`luna-${e.slug}`, { lados: 7, i
     font-weight: 700;
   }
 
-  .ir .pincel {
-    font-size: 2.2em;
-    line-height: 0.8;
-    padding-block-start: 0.12em;
+  .ir .llamada {
+    font-size: 1.3em;
+    letter-spacing: -0.01em;
   }
 
   /* En móvil la etiqueta no puede tapar media cara. */
