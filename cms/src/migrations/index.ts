@@ -11,6 +11,7 @@ import * as migration_20261125_164052_buscador from './20261125_164052_buscador'
 import * as migration_20261125_172048_reproductor_reiniciar from './20261125_172048_reproductor_reiniciar';
 import * as migration_20261130_223223_galeria_leyendas from './20261130_223223_galeria_leyendas';
 import * as migration_20261201_013000_galeria_ejemplos from './20261201_013000_galeria_ejemplos';
+import * as migration_20261214_220000_textos_de_partida from './20261214_220000_textos_de_partida';
 
 export const migrations = [
   {
@@ -77,5 +78,10 @@ export const migrations = [
     up: migration_20261201_013000_galeria_ejemplos.up,
     down: migration_20261201_013000_galeria_ejemplos.down,
     name: '20261201_013000_galeria_ejemplos',
+  },
+  {
+    up: migration_20261214_220000_textos_de_partida.up,
+    down: migration_20261214_220000_textos_de_partida.down,
+    name: '20261214_220000_textos_de_partida',
   },
 ];
