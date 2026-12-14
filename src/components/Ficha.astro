@@ -139,7 +139,7 @@ const datosEstructurados = {
         <nav class="siguiente" aria-label="Siguiente ficha" data-siguiente>
           <a class="enlace-siguiente" href={`/emprendedores/${siguiente.slug}/`} data-viaja-a={siguiente.slug} style={`--acento:${catSiguiente.color};`}>
             <span class="frase">
-              <span class="pincel invita">{textos.siguiente}</span>
+              <span class="invita">{textos.siguiente}</span>
               <strong data-viaja="nombre">{siguiente.nombre}</strong>
               <span class="oficio-siguiente">{siguiente.emprendimiento}</span>
             </span>
@@ -357,11 +357,10 @@ const datosEstructurados = {
     letter-spacing: -0.03em;
   }
 
-  /* La invitación va a pincel, como la llamada de cada tarjeta del listado. */
+  /* La invitación, en fino; el nombre, en grueso: fino + grueso, como los titulares. */
   .invita {
     display: block;
     margin-block-end: 0.08em;
-    font-size: 1.15em;
   }
 
   .frase strong {

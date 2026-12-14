@@ -69,7 +69,7 @@ const t = sitio.reproductor;
   <a class="cartel" data-cartel hidden>
     <strong data-cartel-nombre></strong>
     <span class="oficio" data-cartel-oficio></span>
-    <span class="ir" aria-hidden="true"><span class="pincel">{sitio.listado.conocelo}</span> →</span>
+    <span class="ir" aria-hidden="true"><span class="llamada">{sitio.listado.conocelo}</span> →</span>
   </a>
 
   <div class="mandos" data-mandos>
@@ -659,10 +659,9 @@ const t = sitio.reproductor;
     font-weight: 700;
   }
 
-  .cartel .ir .pincel {
-    font-size: 1.75rem;
-    line-height: 0.85;
-    padding-block-start: 0.12em;
+  .cartel .ir .llamada {
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
     white-space: nowrap;
   }
 

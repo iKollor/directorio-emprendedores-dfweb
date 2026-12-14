@@ -5,6 +5,9 @@
  */
 
 /*
+ * UNA SOLA TIPOGRAFÍA, General Sans: hubo una segunda, a pincel (Amatic SC),
+ * para los rótulos, y Diseña Futuro pidió quitarla para unificar.
+ *
  * TRES GROSORES, NI UNO MÁS: fino (300), normal (400) y grueso (700). Diseña
  * Futuro contó más de tres estilos de letra en una misma pantalla (había
  * también 500 y 600, casi iguales a sus vecinos), y pidió reducirlos. El
@@ -13,8 +16,6 @@
 @font-face { font-family: "General Sans"; src: url("/fonts/general-sans-300.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; }
 @font-face { font-family: "General Sans"; src: url("/fonts/general-sans-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "General Sans"; src: url("/fonts/general-sans-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
-/* La letra a pincel del logo de la escuela; ver `.pincel` más abajo. */
-@font-face { font-family: "Amatic SC"; src: url("/fonts/amatic-sc-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 
 :root {
   --df-blue: #4141f9;
@@ -62,7 +63,6 @@
 
   --fuente: "General Sans", ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, sans-serif;
-  --fuente-pincel: "Amatic SC", "General Sans", ui-sans-serif, system-ui, sans-serif;
   /*
    * Una pincelada: trazo de pincel seco, de borde irregular, para subrayar a
    * mano (`.pincelada`). Es una máscara: el color lo pone quien la usa.
@@ -177,29 +177,6 @@ a {
     radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0) 40%),
     var(--acento, var(--df-yellow));
   box-shadow: inset -0.04em -0.06em 0.1em rgb(0 0 40 / 0.3);
-}
-
-/*
- * LETRA A PINCEL. El logo de la Escuela de Emprendimiento está pintado a
- * mano: mayúsculas altas y estrechas, en blanco y amarillo, como el rótulo
- * de un negocio de barrio. Esta clase escribe con esa misma letra las pocas
- * frases del sitio que hacen de rótulo: lo que el sitio dice en voz alta
- * (la llamada de cada tarjeta, el lema).
- *
- * No es para leer ni para la interfaz: titulares, textos, botones y filtros
- * siguen en General Sans. Y siempre en blanco o en amarillo, los dos colores
- * del logo (o en azul sobre el cartel claro).
- *
- * La letra es estrecha y de ojo pequeño: quien la usa le sube el cuerpo.
- */
-.pincel {
-  font-family: var(--fuente-pincel);
-  /* Solo se sirve el peso grueso, el que se acerca al trazo del logo. */
-  font-weight: 700;
-  font-synthesis: none;
-  line-height: 0.9;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
 }
 
 /*
