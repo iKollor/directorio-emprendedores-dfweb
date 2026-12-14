@@ -955,8 +955,15 @@ const comunidadesPresentes = MOSTRAR_COMUNIDAD
       // página a medio cambiar (lib/aterrizaje.ts).
       if (aLaVista(texto)) {
         trasAterrizar(() => {
-          // Dentro del contexto, para que se deshaga con todo lo demás.
-          if (!signal.aborted) contexto?.add(entrar);
+          if (signal.aborted) return;
+          // Dentro del contexto, para que se deshaga con todo lo demás. Sin
+          // vuelo (al recargar, al abrir un enlace con #nombre, al volver
+          // sin transición) esto corre en el acto, mientras `gsap.context`
+          // aún está montando y `contexto` sigue vacío: se entra ya, y el
+          // contexto que se está montando recoge la animación igual. Antes
+          // se perdía y el texto de las tarjetas a la vista no salía nunca.
+          if (contexto) contexto.add(entrar);
+          else entrar();
         });
         continue;
       }
