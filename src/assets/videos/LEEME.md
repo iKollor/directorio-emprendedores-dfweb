@@ -14,6 +14,10 @@ el blob de su ficha. Sin archivo, no hay vídeo.
 - Revisar antes de subir que no aparezcan menores de edad ni datos que permitan
   ubicar el negocio o la vivienda (fachadas, letreros con dirección, placas).
 
+Para un vídeo nuevo no hace falta ffmpeg: en el panel, "Comprimir vídeos"
+saca el retrato y las tres calidades con sonido con estas mismas medidas,
+en el navegador (`cms/src/components/comprimir/`).
+
 Estos archivos son los vídeos de partida: los usa el sitio cuando se construye
 sin panel, y el panel los carga en la ficha de cada persona (en su primer
 arranque, o al actualizarse si la ficha aún no tiene vídeo). Con el panel en

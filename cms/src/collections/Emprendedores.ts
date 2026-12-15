@@ -3,8 +3,6 @@ import type { CollectionConfig } from 'payload'
 import { puedeVerBorradores, TAMANOS_VISTA_PREVIA, urlVistaPrevia } from '../acceso'
 import { avisarPublicacion } from '../avisar'
 
-const COMUNIDADES = ['Sabanilla', 'Los Lojas'].map((c) => ({ label: c, value: c }))
-
 /** "Kerly Verónica Huacón" -> "kerly-veronica-huacon" */
 export const aSlug = (texto: string) =>
   texto
@@ -13,6 +11,17 @@ export const aSlug = (texto: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
+
+/** Las redes que se pueden poner en una ficha. El sitio pone el logo de cada una. */
+const REDES = [
+  { label: 'Instagram', value: 'instagram' },
+  { label: 'Facebook', value: 'facebook' },
+  { label: 'TikTok', value: 'tiktok' },
+  { label: 'YouTube', value: 'youtube' },
+  { label: 'LinkedIn', value: 'linkedin' },
+  { label: 'X (Twitter)', value: 'x' },
+  { label: 'Página web', value: 'web' },
+]
 
 const soloFotos = { mimeType: { contains: 'image' } }
 const soloVideos = { mimeType: { contains: 'video' } }
@@ -113,36 +122,112 @@ export const Emprendedores: CollectionConfig = {
       },
     },
     {
-      name: 'telefono',
-      type: 'text',
-      label: 'Teléfono (WhatsApp)',
+      // Solo agrupa en el formulario: los campos siguen siendo de primer nivel.
+      type: 'collapsible',
+      label: 'Contacto',
       admin: {
         condition: conFicha,
-        placeholder: '+593 99 123 4567',
+        initCollapsed: false,
         description:
-          'Con el código del país. El botón de WhatsApp de la ficha escribe a este número. Sin teléfono, la ficha invita a contactar con Diseña Futuro.',
+          'Por dónde se le puede escribir. En la ficha sale cada medio con su icono de siempre. Sin ninguno, la ficha invita a contactar con Diseña Futuro.',
       },
-      validate: (valor: unknown) => {
-        if (!valor) return true
-        const cifras = String(valor).replace(/\D/g, '')
-        return cifras.length >= 10 && cifras.length <= 15
-          ? true
-          : 'Escribe el número completo con el código del país, por ejemplo +593 99 123 4567.'
-      },
-    },
-    {
-      // El mensaje general se edita en "Textos y logos" > Ficha. Este es solo
-      // para quien necesite otro (por ejemplo, para nombrar su negocio).
-      name: 'mensajeWhatsapp',
-      type: 'textarea',
-      label: 'Mensaje de WhatsApp',
-      admin: {
-        condition: conFicha,
-        rows: 3,
-        placeholder: 'Vacío: el mensaje general',
-        description:
-          'Lo que ya va escrito cuando alguien pulsa para escribirle. Déjalo vacío para usar el mensaje general, que se cambia para todas las fichas en "Textos y logos" > Ficha. {nombre} se cambia por su nombre.',
-      },
+      fields: [
+        {
+          name: 'telefono',
+          type: 'text',
+          label: 'Teléfono',
+          admin: {
+            placeholder: '+593 99 123 4567',
+            description: 'Con el código del país. Sirve para WhatsApp y para llamar: marca debajo cuál de los dos usa.',
+          },
+          validate: (valor: unknown) => {
+            if (!valor) return true
+            const cifras = String(valor).replace(/\D/g, '')
+            return cifras.length >= 10 && cifras.length <= 15
+              ? true
+              : 'Escribe el número completo con el código del país, por ejemplo +593 99 123 4567.'
+          },
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'contactoWhatsapp',
+              type: 'checkbox',
+              label: 'Recibe mensajes por WhatsApp',
+              defaultValue: true,
+              admin: { condition: (datos) => Boolean(datos?.telefono), width: '50%' },
+            },
+            {
+              name: 'contactoLlamadas',
+              type: 'checkbox',
+              label: 'Recibe llamadas',
+              defaultValue: true,
+              admin: { condition: (datos) => Boolean(datos?.telefono), width: '50%' },
+            },
+          ],
+        },
+        {
+          // El mensaje general se edita en "Textos y logos" > Ficha. Este es
+          // solo para quien necesite otro (por ejemplo, para nombrar su negocio).
+          name: 'mensajeWhatsapp',
+          type: 'textarea',
+          label: 'Mensaje de WhatsApp',
+          admin: {
+            condition: (datos) => Boolean(datos?.telefono) && datos?.contactoWhatsapp !== false,
+            rows: 3,
+            placeholder: 'Vacío: el mensaje general',
+            description:
+              'Lo que ya va escrito cuando alguien pulsa para escribirle. Déjalo vacío para usar el mensaje general, que se cambia para todas las fichas en "Textos y logos" > Ficha. {nombre} se cambia por su nombre.',
+          },
+        },
+        {
+          name: 'correo',
+          type: 'email',
+          label: 'Correo',
+          admin: { placeholder: 'nombre@ejemplo.com', description: 'Opcional. Se abre su programa de correo para escribirle.' },
+        },
+        {
+          name: 'redes',
+          type: 'array',
+          label: 'Redes sociales y web',
+          labels: { singular: 'Red', plural: 'Redes' },
+          admin: {
+            description:
+              'Opcional. Cada una sale en la ficha con su logo, en este orden; se reordenan arrastrando. Solo las del negocio: que no lleven a cuentas personales con la ubicación de la casa.',
+          },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'red',
+                  type: 'select',
+                  label: 'Red',
+                  required: true,
+                  options: REDES,
+                  admin: { width: '35%' },
+                },
+                {
+                  name: 'enlace',
+                  type: 'text',
+                  label: 'Enlace o usuario',
+                  required: true,
+                  admin: {
+                    width: '65%',
+                    placeholder: 'https://instagram.com/minegocio o @minegocio',
+                  },
+                  validate: (valor: unknown) => {
+                    const v = String(valor ?? '').trim()
+                    if (!v) return 'Escribe el enlace o el usuario.'
+                    return /\s/.test(v) ? 'Sin espacios: pega el enlace tal cual o escribe @usuario.' : true
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ],
     },
     {
       name: 'foto',
@@ -222,12 +307,12 @@ export const Emprendedores: CollectionConfig = {
     },
     {
       name: 'comunidad',
-      type: 'select',
+      type: 'relationship',
+      relationTo: 'comunidades',
       label: 'Comunidad',
-      options: COMUNIDADES,
       admin: {
         position: 'sidebar',
-        description: 'Dato interno: por seguridad no se publica en el sitio.',
+        description: 'Dato interno: por seguridad no se publica en el sitio. Si no está en la lista, créala con el "+".',
       },
     },
     {

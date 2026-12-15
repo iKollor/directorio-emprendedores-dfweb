@@ -12,7 +12,8 @@
  * texto) y el color de texto que pasa contraste encima: sobre amarillo, verde,
  * rosa y cian el blanco no llega, va tinta.
  *
- * En el panel se elige uno de estos por su nombre (`cms/.../Categorias.ts`).
+ * En el panel se elige uno de estos por su nombre o un color propio
+ * (`cms/src/components/CampoColor.tsx`), que se calcula con `colorPropio`.
  */
 export const COLORES = {
   amarillo: { color: "var(--df-yellow)", colorHondo: "var(--df-yellow-hondo)", colorTexto: "var(--df-ink)" },
@@ -54,11 +55,56 @@ let categorias = new Map<ClaveCategoria, Categoria>([
 
 let etiquetaPendiente = PENDIENTE.etiqueta;
 
+/*
+ * UN COLOR PROPIO. En el panel también se puede elegir cualquier color
+ * (`#rrggbb`). Lo que la paleta trae hecho a mano se calcula: el texto va en
+ * tinta o en hueso, el que más contraste le dé, y la variante honda es el
+ * mismo color oscurecido hasta que el texto hueso se lea encima.
+ */
+const TINTA = "#282828";
+const HUESO = "#efeeed";
+
+const esHex = (v: string) => /^#[0-9a-f]{6}$/i.test(v);
+
+const canales = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+const luminancia = (rgb: number[]) => {
+  const [r, g, b] = rgb.map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+};
+
+const contraste = (a: number[], b: number[]) => {
+  const [x, y] = [luminancia(a), luminancia(b)].sort((m, n) => n - m);
+  return (x! + 0.05) / (y! + 0.05);
+};
+
+const aHex = (rgb: number[]) => `#${rgb.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+
+function colorPropio(hex: string): Omit<Categoria, "etiqueta"> {
+  const rgb = canales(hex.toLowerCase());
+  const tinta = canales(TINTA);
+  const hueso = canales(HUESO);
+  let hondo = rgb;
+  for (let k = 1; k > 0.05 && contraste(hondo, hueso) < 5; k -= 0.04) hondo = rgb.map((v) => v * k);
+  return {
+    color: hex.toLowerCase(),
+    colorHondo: aHex(hondo),
+    colorTexto: contraste(rgb, tinta) >= contraste(rgb, hueso) ? "var(--df-ink)" : "var(--df-bone)",
+  };
+}
+
+/** La clave de un color de la marca o un color propio; lo demás, amarillo. */
+const coloresDe = (color: string) =>
+  COLORES[color as ClaveColor] ?? (esHex(color) ? colorPropio(color) : COLORES.amarillo);
+
 /** El orden en que llegan es el orden de los filtros. */
 export function registrarCategorias(lista: { clave: ClaveCategoria; etiqueta: string; color: string }[], sustituir = true) {
   if (sustituir) categorias = new Map();
   for (const c of lista) {
-    categorias.set(c.clave, { etiqueta: c.etiqueta, ...(COLORES[c.color as ClaveColor] ?? COLORES.amarillo) });
+    categorias.set(c.clave, { etiqueta: c.etiqueta, ...coloresDe(c.color) });
   }
 }
 
@@ -67,6 +113,7 @@ export const nombrarPendiente = (etiqueta: string) => {
   etiquetaPendiente = etiqueta;
 };
 
+/** Las de partida, las del JSON. En el panel son una colección y se añaden allí. */
 export const COMUNIDADES = ["Sabanilla", "Los Lojas"] as const;
 
 /**
@@ -77,7 +124,8 @@ export const COMUNIDADES = ["Sabanilla", "Los Lojas"] as const;
  * ni datos estructurados.
  */
 export const MOSTRAR_COMUNIDAD = false;
-export type Comunidad = (typeof COMUNIDADES)[number];
+/** Desde el panel, las comunidades son una colección y se pueden añadir. */
+export type Comunidad = string;
 
 export const esClaveCategoria = (v: unknown): v is ClaveCategoria =>
   typeof v === "string" && (v === CATEGORIA_PENDIENTE || categorias.has(v));

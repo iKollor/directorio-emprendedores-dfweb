@@ -17,23 +17,27 @@
  * Todo el bloque es un único enlace. Su nombre accesible dice lo que el
  * icono dice a la vista.
  *
- * Cuando no hay número (hay fichas sin contacto en los datos de origen), no
- * se muestra un botón muerto: se ofrece a Diseña Futuro como intermediario.
+ * LOS DEMÁS MEDIOS van debajo, cada uno con el patrón que ya se conoce: el
+ * número con su auricular (llamar), el correo con su sobre y las redes con
+ * su logo, en botones redondos de vidrio. Cuáles salen lo decide el panel
+ * (`contactoWhatsapp`, `contactoLlamadas`, `correo`, `redes`): hay quien no
+ * contesta llamadas, o quien vende por Instagram y no por WhatsApp.
+ *
+ * Cuando no hay ningún medio (hay fichas sin contacto en los datos de
+ * origen), no se muestra un botón muerto: se ofrece a Diseña Futuro como
+ * intermediario.
  *
  * Las piezas llevan `data-paso` para que la ficha las haga entrar en orden.
  */
 import Icono from "./Icono.astro";
+import { nombreRed, type Emprendedor } from "../lib/directorio";
 import { conNombre, getSitio } from "../lib/sitio";
 
 type Props = {
-  nombre: string;
-  whatsapp: string | null;
-  telefono: string | null;
-  /** El suyo propio, si lo tiene en el panel; si no, el general. */
-  mensajePropio?: string | null;
+  emprendedor: Pick<Emprendedor, "nombre" | "whatsapp" | "telefono" | "mensajeWhatsapp" | "llamar" | "correo" | "redes">;
 };
 
-const { nombre, whatsapp, telefono, mensajePropio = null } = Astro.props;
+const { nombre, whatsapp, telefono, mensajeWhatsapp: mensajePropio, llamar, correo, redes } = Astro.props.emprendedor;
 
 const primerNombre = nombre.split(/\s+/)[0] ?? nombre;
 
@@ -43,32 +47,72 @@ const textos = (await getSitio(Astro.locals)).ficha;
 const mensaje = conNombre(mensajePropio || textos.mensajeWhatsapp, primerNombre);
 
 const enlace = whatsapp ? `${whatsapp}?text=${encodeURIComponent(mensaje)}` : null;
+const numero = llamar ? (telefono ?? llamar) : null;
+const hayAlgo = Boolean(enlace || numero || correo || redes.length > 0);
 ---
 
 {
-  enlace ? (
+  hayAlgo ? (
     <div class="contacto">
-      <a
-        class="mensaje"
-        href={enlace}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Enviar a ${primerNombre} por WhatsApp este mensaje: ${mensaje}`}
-        data-paso
-      >
-        <span class="caja">
-          <span class="sello"><Icono nombre="whatsapp" /></span>
-          <span class="escrito">{mensaje}</span>
-          <span class="enviar"><Icono nombre="enviar" /></span>
-        </span>
-      </a>
+      {
+        enlace && (
+          <a
+            class="mensaje"
+            href={enlace}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Enviar a ${primerNombre} por WhatsApp este mensaje: ${mensaje}`}
+            data-paso
+          >
+            <span class="caja">
+              <span class="sello"><Icono nombre="whatsapp" /></span>
+              <span class="escrito">{mensaje}</span>
+              <span class="enviar"><Icono nombre="enviar" /></span>
+            </span>
+          </a>
+        )
+      }
 
       {
-        telefono && (
-          <a class="numero" href={`tel:${telefono.replace(/\s/g, "")}`} data-paso>
-            <Icono nombre="telefono" />
-            {telefono}
-          </a>
+        (numero || correo) && (
+          <ul class="medios" data-paso>
+            {numero && (
+              <li>
+                <a class="medio" href={`tel:${llamar}`} aria-label={`Llamar a ${primerNombre}: ${numero}`}>
+                  <Icono nombre="telefono" />
+                  {numero}
+                </a>
+              </li>
+            )}
+            {correo && (
+              <li>
+                <a class="medio" href={`mailto:${correo}`} aria-label={`Escribir un correo a ${primerNombre}: ${correo}`}>
+                  <Icono nombre="correo" />
+                  {correo}
+                </a>
+              </li>
+            )}
+          </ul>
+        )
+      }
+
+      {
+        redes.length > 0 && (
+          <ul class="redes" data-paso>
+            {redes.map((r) => (
+              <li>
+                <a
+                  class="boton-icono vidrio"
+                  href={r.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={r.red === "web" ? `Página web de ${primerNombre}` : `${nombreRed(r.red)} de ${primerNombre}`}
+                >
+                  <Icono nombre={r.red} />
+                </a>
+              </li>
+            ))}
+          </ul>
         )
       }
     </div>
@@ -197,8 +241,21 @@ const enlace = whatsapp ? `${whatsapp}?text=${encodeURIComponent(mensaje)}` : nu
     background-color: color-mix(in oklab, var(--whatsapp), black 14%);
   }
 
-  /* El número se puede tocar para llamar: el auricular lo dice. */
-  .numero {
+  /*
+   * El número y el correo se tocan para llamar o escribir: el auricular y el
+   * sobre lo dicen. Van en una fila que baja de línea si no cabe.
+   */
+  .medios,
+  .redes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .medio {
     display: inline-flex;
     align-items: center;
     gap: 0.5em;
@@ -207,13 +264,24 @@ const enlace = whatsapp ? `${whatsapp}?text=${encodeURIComponent(mensaje)}` : nu
     font-size: var(--txt-s);
     font-variant-numeric: tabular-nums;
     text-decoration: none;
+    overflow-wrap: anywhere;
     opacity: 0.85;
   }
 
-  .numero:hover,
-  .numero:focus-visible {
+  .medio:hover,
+  .medio:focus-visible {
     opacity: 1;
     color: var(--df-yellow);
+  }
+
+  /* Las redes: su logo en el botón redondo de vidrio de siempre. */
+  .redes {
+    gap: 0.75rem;
+  }
+
+  .redes .boton-icono:hover,
+  .redes .boton-icono:focus-visible {
+    scale: 1.06;
   }
 
   .sin-numero {
