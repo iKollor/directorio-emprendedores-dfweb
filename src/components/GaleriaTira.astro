@@ -9,9 +9,10 @@
  * del centro (el texto no se desenfoca: cambia con la curva del sitio). Una
  * línea amarilla dice por cuál se va.
  *
- * SE MUEVE COMO UNA COSA FÍSICA: se arrastra (con el dedo o con el ratón) y,
- * al soltarla, sigue con la velocidad que llevaba y se posa en la foto más
- * cercana con la curva del sitio. También con la rueda o el trackpad de lado,
+ * SE ARRASTRA CON GOMA Y ENCAJA: la tira sigue al dedo (o al ratón) pero
+ * cuesta cada vez más, y nunca pasa de una foto. Al soltarla, si se tiró lo
+ * bastante (o con un gesto rápido) encaja en la siguiente; si no, vuelve a
+ * su sitio. Una foto cada vez, con la curva del sitio. También con la rueda o el trackpad de lado,
  * con las flechas del teclado y tocando una foto de los lados. Mientras corre
  * deprisa, toda la tira pierde un poco de foco y lo recupera al pararse, como
  * una lente que no da abasto: es el único "efecto" y es óptico.
@@ -542,19 +543,35 @@ const encajar = (w: number, h: number) =>
         },
       });
     };
-    const irA = (paso: number) => {
-      const aqui = masCercano(estado.p);
-      const i = indiceDe(aqui);
+    /** Dónde queda la foto que está `paso` fotos más allá de la que está en `base` (por el camino corto). */
+    const destinoDesde = (base: number, paso: number) => {
+      const i = indiceDe(base);
       const siguiente = modulo(i + paso, n);
-      // El camino corto en la dirección pedida.
-      let destino = aqui + (centros[siguiente]! - centros[i]!);
-      if (paso > 0 && destino <= aqui) destino += anchoJuego;
-      if (paso < 0 && destino >= aqui) destino -= anchoJuego;
-      irHasta(destino, 0.8);
+      let destino = base + (centros[siguiente]! - centros[i]!);
+      if (paso > 0 && destino <= base) destino += anchoJuego;
+      if (paso < 0 && destino >= base) destino -= anchoJuego;
+      return destino;
+    };
+    const irA = (paso: number) => irHasta(destinoDesde(masCercano(estado.p), paso), 0.7);
+
+    /*
+     * LA GOMA. Al arrastrar, la tira sigue al dedo pero cada vez cuesta más:
+     * lo que se mueve tiende a una foto entera y nunca la pasa. Con `d` la
+     * distancia hasta la foto siguiente, arrastrar `d` mueve un 40 % y
+     * arrastrar el doble, poco más de la mitad.
+     */
+    const goma = (x: number, d: number) => Math.sign(x) * d * (1 - 1 / ((Math.abs(x) / d) * 0.65 + 1));
+    /** Pasada esta parte del camino, al soltar va a la foto siguiente; si no, vuelve. */
+    const UMBRAL_PASO = 0.2;
+    /** Un gesto rápido (px/s) también pasa, aunque se haya movido poco. */
+    const GESTO = 420;
+    /** Un toque en el teléfono (los Android lo notan) al encajar en otra foto. */
+    const tocar = (tipo: string) => {
+      if (tipo !== "mouse") navigator.vibrate?.(8);
     };
 
-    // ---- Arrastrar (dedo y ratón), con inercia --------------------------------
-    let toque: { x: number; y: number; p: number; id: number; t: number } | null = null;
+    // ---- Arrastrar (dedo y ratón), con goma y una foto cada vez --------------
+    let toque: { x: number; y: number; p: number; base: number; id: number; tipo: string } | null = null;
     let arrastrado = false;
     let muestras: { x: number; t: number }[] = [];
     tira.addEventListener(
@@ -562,7 +579,8 @@ const encajar = (w: number, h: number) =>
       (e) => {
         if (n < 2 || (e.pointerType === "mouse" && e.button !== 0)) return;
         movil?.kill();
-        toque = { x: e.clientX, y: e.clientY, p: estado.p, id: e.pointerId, t: performance.now() };
+        // Si estaba encajando, se agarra donde va: la foto a la que se dirigía.
+        toque = { x: e.clientX, y: e.clientY, p: estado.p, base: masCercano(estado.p), id: e.pointerId, tipo: e.pointerType };
         arrastrado = false;
         muestras = [{ x: e.clientX, t: performance.now() }];
       },
@@ -586,24 +604,39 @@ const encajar = (w: number, h: number) =>
         }
         const ahora = performance.now();
         muestras.push({ x: e.clientX, t: ahora });
-        muestras = muestras.filter((m) => ahora - m.t < 100);
+        muestras = muestras.filter((m) => ahora - m.t < 90);
         const primera = muestras[0]!;
         velocidad = -((e.clientX - primera.x) / Math.max(1, ahora - primera.t)) * 1000;
-        estado.p = toque.p - dx;
+        // Hacia dónde va y cuánto hay hasta la foto de ese lado.
+        const hacia = dx < 0 ? 1 : -1;
+        const d = Math.max(1, Math.abs(destinoDesde(toque.base, hacia) - toque.base));
+        const desdeBase = toque.p - toque.base - dx;
+        estado.p = toque.base + goma(desdeBase, d);
         pintar();
       },
       { signal },
     );
     const soltarDedo = () => {
       if (!toque) return;
+      const { base, tipo } = toque;
       toque = null;
       if (!arrastrado) return;
       tira.removeAttribute("data-arrastrando");
-      // Sigue con la velocidad que llevaba y se posa en la foto más cercana.
-      const lanzado = estado.p + velocidad * 0.32;
-      const destino = masCercano(lanzado);
-      const segundos = Math.min(1.5, Math.max(0.7, Math.abs(destino - estado.p) / 1400));
-      irHasta(destino, segundos);
+      const recorrido = estado.p - base;
+      const hacia = recorrido >= 0 ? 1 : -1;
+      const d = Math.max(1, Math.abs(destinoDesde(base, hacia) - base));
+      let paso = 0;
+      if (Math.abs(recorrido) / d > UMBRAL_PASO) {
+        // Si al final lo devuelve con un gesto, se arrepiente: vuelve.
+        paso = velocidad * hacia < -GESTO ? 0 : hacia;
+      } else if (Math.abs(velocidad) > GESTO) paso = velocidad > 0 ? 1 : -1;
+      if (paso !== 0) {
+        tocar(tipo);
+        irHasta(destinoDesde(base, paso), 0.75);
+      } else {
+        // No llegó: vuelve a su sitio, como una goma que se suelta.
+        irHasta(base, 0.6);
+      }
     };
     tira.addEventListener("pointerup", soltarDedo, { signal });
     tira.addEventListener("pointercancel", soltarDedo, { signal });
@@ -626,25 +659,49 @@ const encajar = (w: number, h: number) =>
         if (!d) return;
         const centro = d.offsetLeft + d.offsetWidth / 2;
         const enPantalla = centro - (inicioOriginal + modulo(estado.p, anchoJuego));
-        if (Math.abs(enPantalla) > 4) irHasta(estado.p + enPantalla, 0.9);
+        if (Math.abs(enPantalla) > 4) irHasta(estado.p + enPantalla, 0.8);
       },
       { signal },
     );
 
     // ---- Rueda y trackpad de lado (de arriba abajo sigue siendo la página) ----
-    let posar: ReturnType<typeof setTimeout> | null = null;
+    // La misma goma: el gesto tira de la tira y, si llega, pasa una foto; un
+    // gesto, una foto (la inercia del trackpad no se lleva tres de golpe).
+    let rueda: { base: number; acumulado: number } | null = null;
+    let bloqueo = 0;
+    let soltarRueda: ReturnType<typeof setTimeout> | null = null;
     tira.addEventListener(
       "wheel",
       (e) => {
         if (n < 2 || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
         e.preventDefault();
         e.stopPropagation();
+        if (soltarRueda) clearTimeout(soltarRueda);
+        // Mientras dure el gesto que ya pasó una foto, no pasa otra.
+        soltarRueda = setTimeout(() => {
+          if (rueda) irHasta(rueda.base, 0.6);
+          rueda = null;
+          bloqueo = 0;
+        }, 160);
+        if (bloqueo) return;
+        if (!rueda) {
+          movil?.kill();
+          rueda = { base: masCercano(estado.p), acumulado: 0 };
+        }
+        rueda.acumulado += e.deltaX;
+        const hacia = rueda.acumulado >= 0 ? 1 : -1;
+        const d = Math.max(1, Math.abs(destinoDesde(rueda.base, hacia) - rueda.base));
+        if (Math.abs(rueda.acumulado) > d * 0.35) {
+          const destino = destinoDesde(rueda.base, hacia);
+          rueda = null;
+          bloqueo = 1;
+          irHasta(destino, 0.75);
+          return;
+        }
         movil?.kill();
-        estado.p += e.deltaX;
-        velocidad = e.deltaX * 60;
+        estado.p = rueda.base + goma(rueda.acumulado, d);
+        velocidad = e.deltaX * 40;
         pintar();
-        if (posar) clearTimeout(posar);
-        posar = setTimeout(() => irHasta(masCercano(estado.p), 0.8), 140);
       },
       { passive: false, signal },
     );
@@ -686,7 +743,7 @@ const encajar = (w: number, h: number) =>
       control.abort();
       vigia.disconnect();
       movil?.kill();
-      if (posar) clearTimeout(posar);
+      if (soltarRueda) clearTimeout(soltarRueda);
       copias.forEach((c) => c.remove());
       tira.removeAttribute("data-viva");
       pista.style.transform = "";
