@@ -12,7 +12,7 @@ import Base from "../layouts/Base.astro";
 import Blob from "./Blob.astro";
 import Forma from "./Forma.astro";
 import GaleriaTira from "./GaleriaTira.astro";
-import BotonWhatsapp from "./BotonWhatsapp.astro";
+import Contacto from "./Contacto.astro";
 import RecargaVistaPrevia from "./RecargaVistaPrevia.astro";
 import { getImage } from "astro:assets";
 import { MOSTRAR_COMUNIDAD, categoria } from "../data/taxonomia";
@@ -36,7 +36,7 @@ const catSiguiente = siguiente ? categoria(siguiente.categoria) : null;
 // foto subida al panel se sirve desde el sitio y no desde el panel.
 const imagenCompartir = (await getImage({ ...paraImage(e.foto), width: 1200, format: "jpg" })).src;
 
-const descripcion = `${e.emprendimiento} — ${e.nombre}, con certificado de la Escuela de Emprendimiento de Diseña Futuro. Escríbele directamente por WhatsApp.`;
+const descripcion = `${e.emprendimiento} — ${e.nombre}, con certificado de la Escuela de Emprendimiento de Diseña Futuro. Escríbele directamente${e.whatsapp ? " por WhatsApp" : ""}.`;
 
 // Sin dirección ni zona mientras la comunidad no se publique: los datos
 // estructurados también los leen buscadores y terceros.
@@ -56,7 +56,9 @@ const datosEstructurados = {
         },
       }
     : {}),
-  ...(e.telefono ? { telephone: e.telefono.replace(/\s/g, "") } : {}),
+  ...(e.llamar || e.whatsapp ? { telephone: (e.telefono ?? "").replace(/\s/g, "") } : {}),
+  ...(e.correo ? { email: e.correo } : {}),
+  ...(e.redes.length > 0 ? { sameAs: e.redes.map((r) => r.url) } : {}),
 };
 ---
 
@@ -122,7 +124,7 @@ const datosEstructurados = {
         </div>
 
         <div data-anim="subir" data-anim-hijos="[data-paso]" data-anim-retraso="0.7">
-          <BotonWhatsapp nombre={e.nombre} whatsapp={e.whatsapp} telefono={e.telefono} mensajePropio={e.mensajeWhatsapp} />
+          <Contacto emprendedor={e} />
         </div>
       </div>
     </div>

@@ -261,9 +261,15 @@ hay menú (`portada` en `Base.astro`); en las demás páginas, a la izquierda.
 grande se encoge con el propio desplazamiento hasta caber en una barra fija
 arriba (`src/lib/barra.ts`): una píldora de vidrio azul, el material de los
 mandos del reproductor, con el logo a la izquierda (lleva al inicio) y, a la
-derecha, los logos de Diseña Futuro e Intervalores, que llevan a sus webs en
-otra pestaña (hubo enlaces de texto a los emprendedores y a la escuela, y se
-pidió cambiarlos por los logos). El logo llega primero y después
+derecha, los logos de las organizaciones (Diseña Futuro e Intervalores, y
+las que se añadan en el panel), que llevan a sus webs en otra pestaña (hubo
+enlaces de texto a los emprendedores y a la escuela, y se pidió cambiarlos
+por los logos). Los logos de la cabecera y del pie también llevan a su web:
+arriba no se podían pulsar y se pidió. Con cuatro o más se ajustan solos
+(`muchas` en `Marca.astro`): sin separadores, en varias filas si no caben,
+cada uno con un alto según su proporción para que pesen lo mismo a la vista
+(uno cuadrado al alto de uno alargado se veía diminuto), y en la barra, que
+es de una fila, se deslizan de lado sin aplastarse. El logo llega primero y después
 aparece el vidrio a su alrededor: si apareciera antes, lo taparía (la barra
 va por encima de la página). Va atado al desplazamiento, no a un reloj, así
 que se para y vuelve donde se pare la persona. En las demás páginas la barra
@@ -299,6 +305,11 @@ Antes eran tres piezas: el mensaje, una línea que lo explicaba y un botón
 - No se quita el texto que pidió Diseña Futuro (la llamada de cada tarjeta,
   "¡Conoce a los emprendedores!"), aunque un icono pudiera sustituirlo.
 - Para acciones redondas de icono hay una sola pieza: `.boton-icono`.
+- Los demás medios de contacto de la ficha (`Contacto.astro`) siguen la
+  misma regla: el número con su auricular (llamar), el correo con su sobre y
+  cada red con su logo oficial en un `.boton-icono.vidrio`, sin rótulos. Cuáles
+  salen lo elige el panel por persona (WhatsApp, llamadas, correo, redes).
+  Los logos de marca son los de siempre (Simple Icons), no se redibujan.
 - Buscar es el campo de búsqueda de siempre: la lupa dentro, el texto de
   ayuda y un aspa para borrar (`.boton-icono.vidrio`), encima de las
   categorías del listado. Busca en el nombre, el negocio, la categoría y la

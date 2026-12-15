@@ -417,11 +417,24 @@ const og = imagen ? new URL(imagen, canonica).href : undefined;
         scale: calc(0.985 + 0.015 * var(--barra));
       }
       .barra[data-activa] { pointer-events: auto; }
-      .barra-logo { display: flex; align-items: center; text-decoration: none; }
+      .barra-logo { display: flex; flex: none; align-items: center; text-decoration: none; }
+      .barra-enlaces::-webkit-scrollbar { display: none; }
+      /* En el teléfono, con muchas, el borde se desvanece: dice que hay más al deslizar. */
+      @media (max-width: 640px) {
+        .barra-enlaces:has(.muchas) { mask-image: linear-gradient(to right, #000 82%, transparent); }
+      }
+      /*
+       * Si las organizaciones no caben al lado del logo (muchas, en un
+       * teléfono), su fila se desliza de lado en vez de salirse de la barra.
+       */
       .barra-enlaces {
         display: flex;
         align-items: center;
         gap: 0.25rem;
+        min-width: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+        overscroll-behavior-x: contain;
         opacity: var(--barra);
         translate: 0 calc((1 - var(--barra)) * -0.4rem);
       }

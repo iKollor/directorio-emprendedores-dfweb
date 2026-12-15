@@ -1,0 +1,79 @@
+.campo-color {
+  margin-bottom: var(--spacing-field, 1.5rem);
+
+  &__muestras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.5rem 0 1rem;
+  }
+
+  &__muestra {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0.35rem 0.9rem 0.35rem 0.4rem;
+    border: 1px solid var(--theme-elevation-150);
+    border-radius: 999px;
+    background: var(--theme-elevation-0);
+    color: var(--theme-text);
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--theme-elevation-400);
+    }
+
+    &[aria-checked='true'],
+    &[data-elegido] {
+      border-color: var(--theme-text);
+      box-shadow: 0 0 0 1px var(--theme-text);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+  }
+
+  &__gota {
+    width: 1.6rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--muestra, conic-gradient(#f9c52c, #70d985, #52dbe2, #0731a5, #f472d0, #f9c52c));
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+  }
+
+  // El selector del sistema, invisible encima de toda la píldora: se pulsa
+  // la píldora y se abre la paleta.
+  &__propio {
+    position: relative;
+
+    input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--theme-success-500);
+      outline-offset: 2px;
+    }
+  }
+
+  &__vista {
+    margin: 0 0 0.75rem;
+  }
+
+  &__cartel {
+    display: inline-block;
+    padding: 0.55rem 1.1rem;
+    border-radius: 0.9rem;
+    font-weight: 700;
+    box-shadow: 0 0.6rem 1.2rem -0.6rem rgb(7 49 165 / 0.45);
+  }
+}

@@ -1,0 +1,204 @@
+.compresor {
+  max-width: 56rem;
+  padding-bottom: 4rem;
+
+  &__cabecera {
+    margin: 1.5rem 0 2rem;
+
+    h1 {
+      margin: 0 0 0.5rem;
+    }
+
+    p {
+      max-width: 44rem;
+      margin: 0;
+      color: var(--theme-elevation-700);
+    }
+  }
+
+  &__aviso {
+    padding: 0.85rem 1rem;
+    border-radius: var(--style-radius-m, 6px);
+    background: var(--theme-error-100);
+    color: var(--theme-error-800);
+  }
+
+  &__soltar {
+    position: relative;
+    display: grid;
+    gap: 0.4rem;
+    place-items: center;
+    padding: 3.5rem 1.5rem;
+    border: 2px dashed var(--theme-elevation-250);
+    border-radius: var(--style-radius-l, 8px);
+    text-align: center;
+    cursor: pointer;
+
+    input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    strong {
+      font-size: 1.15rem;
+    }
+
+    span {
+      color: var(--theme-elevation-600);
+    }
+
+    &:hover,
+    &--encima,
+    &:has(input:focus-visible) {
+      border-color: var(--theme-success-500);
+      background: var(--theme-elevation-50);
+    }
+  }
+
+  &__paso {
+    margin-bottom: 2.5rem;
+
+    h2 {
+      margin: 0 0 0.35rem;
+      font-size: 1.25rem;
+    }
+  }
+
+  &__ayuda {
+    max-width: 44rem;
+    margin: 0 0 1rem;
+    color: var(--theme-elevation-700);
+  }
+
+  &__datos {
+    margin: 0.5rem 0 0;
+    color: var(--theme-elevation-600);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // La imagen del vídeo con el recuadro del retrato encima: lo de fuera se
+  // oscurece, como en cualquier recorte de foto.
+  &__marco {
+    position: relative;
+    width: 100%;
+    max-height: 60vh;
+    overflow: hidden;
+    border-radius: var(--style-radius-m, 6px);
+    background: #000;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+  }
+
+  &__recuadro {
+    position: absolute;
+    border: 2px solid #fff;
+    border-radius: 4px;
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.55);
+    pointer-events: none;
+  }
+
+  &__tramo {
+    display: grid;
+    gap: 1rem;
+    max-width: 36rem;
+
+    label {
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    span {
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type='range'] {
+      width: 100%;
+    }
+  }
+
+  &__nombre {
+    display: grid;
+    gap: 0.35rem;
+    max-width: 24rem;
+    margin-bottom: 1.25rem;
+
+    input {
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--theme-elevation-150);
+      border-radius: var(--style-radius-s, 4px);
+      background: var(--theme-input-bg, var(--theme-elevation-0));
+      color: var(--theme-text);
+      font: inherit;
+    }
+  }
+
+  &__trabajos {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 1rem;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--theme-elevation-100);
+      border-radius: var(--style-radius-m, 6px);
+    }
+
+    label {
+      display: flex;
+      flex: 1 1 18rem;
+      align-items: flex-start;
+      gap: 0.6rem;
+      cursor: pointer;
+
+      input {
+        margin-top: 0.25rem;
+      }
+    }
+
+    small {
+      display: block;
+      color: var(--theme-elevation-600);
+    }
+
+    progress {
+      flex: 0 1 10rem;
+      accent-color: var(--theme-success-500);
+    }
+
+    .btn {
+      margin: 0;
+    }
+  }
+
+  &__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+
+    .btn {
+      margin: 0;
+    }
+  }
+}

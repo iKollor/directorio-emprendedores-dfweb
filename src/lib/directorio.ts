@@ -63,6 +63,14 @@ export type Emprendedor = {
    */
   mensajeWhatsapp: string | null;
   /**
+   * Número para llamar (`tel:`), si la persona recibe llamadas. Se elige en
+   * el panel, igual que si recibe WhatsApp (`whatsapp` es null si no).
+   */
+  llamar: string | null;
+  correo: string | null;
+  /** Redes sociales y web, en el orden elegido, ya con su dirección entera. */
+  redes: Red[];
+  /**
    * Dónde está el rostro en la foto y cuánto acercarse a él (ver `ROSTRO`).
    * Sirve para que quede en el centro del retrato y no en el borde.
    */
@@ -78,6 +86,53 @@ export type Emprendedor = {
   /** Fotos de sus productos o servicios, en el orden elegido, cada una con su leyenda. */
   galeria: FotoGaleria[];
 };
+
+/** Las redes que puede llevar una ficha; cada una sale con su logo. */
+export type TipoRed = "instagram" | "facebook" | "tiktok" | "youtube" | "linkedin" | "x" | "web";
+export type Red = { red: TipoRed; url: string };
+
+const NOMBRES_RED: Record<TipoRed, string> = {
+  instagram: "Instagram",
+  facebook: "Facebook",
+  tiktok: "TikTok",
+  youtube: "YouTube",
+  linkedin: "LinkedIn",
+  x: "X",
+  web: "Página web",
+};
+export const nombreRed = (red: TipoRed) => NOMBRES_RED[red];
+
+/** Lo que va delante de "@usuario" en cada red. */
+const PERFIL: Record<TipoRed, (usuario: string) => string> = {
+  instagram: (u) => `https://www.instagram.com/${u}/`,
+  facebook: (u) => `https://www.facebook.com/${u}`,
+  tiktok: (u) => `https://www.tiktok.com/@${u}`,
+  youtube: (u) => `https://www.youtube.com/@${u}`,
+  linkedin: (u) => `https://www.linkedin.com/in/${u}`,
+  x: (u) => `https://x.com/${u}`,
+  web: (u) => `https://${u}`,
+};
+
+/**
+ * En el panel se pega el enlace tal cual o se escribe "@usuario". Sale
+ * siempre una dirección entera y segura (http o https), o null si no lo es.
+ */
+function urlDeRed(red: TipoRed, enlace: string): string | null {
+  const v = enlace.trim();
+  if (!v || /\s/.test(v)) return null;
+  let url: string;
+  if (/^https?:\/\//i.test(v)) url = v;
+  else if (v.startsWith("@") || (!v.includes(".") && !v.includes("/"))) url = PERFIL[red](v.replace(/^@/, ""));
+  else url = `https://${v.replace(/^\/+/, "")}`;
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" || u.protocol === "http:" ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
+const esTipoRed = (v: unknown): v is TipoRed => typeof v === "string" && v in NOMBRES_RED;
 
 /**
  * Una foto de su trabajo: qué se ve (título corto), una leyenda opcional y
@@ -250,6 +305,9 @@ function normalizar(crudo: Crudo): Emprendedor | null {
     telefono: fichaPendiente ? null : crudo.telefono,
     whatsapp: fichaPendiente ? null : crudo.whatsapp,
     mensajeWhatsapp: null,
+    llamar: fichaPendiente ? null : telDe(crudo.telefono),
+    correo: null,
+    redes: [],
     video: fichaPendiente ? null : buscarVideo(crudo.slug),
     videoSonido: fichaPendiente ? [] : buscarSonido(crudo.slug),
     galeria: fichaPendiente ? [] : buscarGaleria(crudo.slug),
@@ -287,11 +345,15 @@ type DocCms = {
   nombrePublico?: string | null;
   fichaPendiente?: boolean | null;
   categoria?: CategoriaCms | number | null;
-  comunidad?: string | null;
+  comunidad?: { nombre?: string | null } | number | null;
   oficio?: string | null;
   descripcion?: string | null;
   telefono?: string | null;
+  contactoWhatsapp?: boolean | null;
+  contactoLlamadas?: boolean | null;
   mensajeWhatsapp?: string | null;
+  correo?: string | null;
+  redes?: { red?: string | null; enlace?: string | null }[] | null;
   foto?: MedioCms | number | null;
   video?: MedioCms | number | null;
   videoSonido?: (MedioCms | number)[] | null;
@@ -314,6 +376,12 @@ function fotoDeCms(m: unknown): FotoRemota | null {
 function whatsappDe(telefono: string | null): string | null {
   const cifras = (telefono ?? "").replace(/\D/g, "");
   return cifras.length >= 10 ? `https://wa.me/${cifras}` : null;
+}
+
+/** `+593 99 538 2184` -> `+593995382184`, para `tel:`. */
+function telDe(telefono: string | null): string | null {
+  const limpio = (telefono ?? "").replace(/[^\d+]/g, "");
+  return limpio.replace(/\D/g, "").length >= 7 ? limpio : null;
 }
 
 function deCms(doc: DocCms): Emprendedor | null {
@@ -341,7 +409,8 @@ function deCms(doc: DocCms): Emprendedor | null {
   return {
     slug: doc.slug,
     nombre: nombrePublico({ nombre: doc.nombre, ...(doc.nombrePublico?.trim() ? { nombrePublico: doc.nombrePublico.trim() } : {}) }),
-    comunidad: esComunidad(doc.comunidad) ? doc.comunidad : null,
+    // Dato interno: solo llega con sesión (el sitio la recibe vacía).
+    comunidad: typeof doc.comunidad === "object" && doc.comunidad?.nombre ? doc.comunidad.nombre : null,
     categoria: pendiente ? CATEGORIA_PENDIENTE : claveCategoria(cat!),
     emprendimiento: pendiente ? null : doc.oficio!.trim(),
     parrafos: pendiente
@@ -355,8 +424,19 @@ function deCms(doc: DocCms): Emprendedor | null {
     foto: propia ?? fotoNeutra,
     rostro,
     telefono: pendiente ? null : telefono,
-    whatsapp: pendiente ? null : whatsappDe(telefono),
+    // Por dónde se le escribe lo elige el panel; sin marcar nada (fichas de
+    // antes de poder elegir), WhatsApp y llamadas.
+    whatsapp: pendiente || doc.contactoWhatsapp === false ? null : whatsappDe(telefono),
     mensajeWhatsapp: doc.mensajeWhatsapp?.trim() || null,
+    llamar: pendiente || doc.contactoLlamadas === false ? null : telDe(telefono),
+    correo: pendiente ? null : doc.correo?.trim() || null,
+    redes: pendiente
+      ? []
+      : (doc.redes ?? []).flatMap((r) => {
+          if (!esTipoRed(r.red) || !r.enlace) return [];
+          const url = urlDeRed(r.red, r.enlace);
+          return url ? [{ red: r.red, url }] : [];
+        }),
     video: pendiente || !video ? null : `/medios/${encodeURIComponent(video)}`,
     videoSonido: pendiente
       ? []

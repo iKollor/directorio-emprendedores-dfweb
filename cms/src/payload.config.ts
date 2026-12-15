@@ -7,6 +7,7 @@ import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
 import { Categorias } from './collections/Categorias'
+import { Comunidades } from './collections/Comunidades'
 import { Emprendedores } from './collections/Emprendedores'
 import { Medios } from './collections/Medios'
 import { Usuarios } from './collections/Usuarios'
@@ -38,10 +39,23 @@ export default buildConfig({
       ],
     },
     dateFormat: 'd MMM yyyy, HH:mm',
+    components: {
+      // "Comprimir vídeos": convierte un vídeo en los archivos que pide la
+      // ficha, en el navegador (src/components/comprimir/).
+      afterNavLinks: ['/components/comprimir/Enlace#EnlaceComprimir'],
+      afterDashboard: ['/components/comprimir/Tarjeta#TarjetaComprimir'],
+      views: {
+        comprimir: {
+          Component: '/components/comprimir/Vista#VistaComprimir',
+          path: '/comprimir',
+          meta: { title: 'Comprimir vídeos' },
+        },
+      },
+    },
   },
   // El panel, solo en español.
   i18n: { supportedLanguages: { es }, fallbackLanguage: 'es' },
-  collections: [Emprendedores, Categorias, Medios, Usuarios],
+  collections: [Emprendedores, Categorias, Comunidades, Medios, Usuarios],
   globals: [Sitio],
   secret: process.env.PAYLOAD_SECRET || '',
   serverURL: process.env.CMS_URL_PUBLICA || undefined,

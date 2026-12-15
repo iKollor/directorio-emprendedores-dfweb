@@ -2,9 +2,9 @@
 /**
  * Marca compartida: los logos de las organizaciones, en todas las páginas.
  *
- * Salen de "Textos y logos" en el panel (lib/sitio.ts). El primero lleva al
- * inicio. Una organización sin logo se muestra con su nombre en texto: no se
- * redibuja una marca ajena a ojo.
+ * Salen de "Textos y logos" en el panel (lib/sitio.ts), en su orden; se
+ * pueden añadir las que hagan falta. Una organización sin logo se muestra
+ * con su nombre en texto: no se redibuja una marca ajena a ojo.
  *
  * Los tamaños llevan un tope en `vw`: con dos logos de verdad, uno al lado
  * del otro, en un móvil estrecho no cabían y el segundo se salía del borde.
@@ -13,26 +13,41 @@ import { Image } from "astro:assets";
 import { getSitio } from "../lib/sitio";
 
 /**
- * `barra`: los logos de la barra fija (lib/barra.ts), pequeños, y cada uno
- * lleva a la web de su organización, en otra pestaña. Fuera de la barra, el
- * primero lleva al inicio.
+ * `barra`: los logos de la barra fija (lib/barra.ts), pequeños. `grande`:
+ * los del pie. En todas partes, cada logo con web lleva a ella, en otra
+ * pestaña (se pidió así: arriba no se podían pulsar). Al inicio lleva el
+ * logo de la escuela.
  */
 type Props = { grande?: boolean; barra?: boolean };
 const { grande = false, barra = false } = Astro.props;
 
 const { organizaciones } = await getSitio(Astro.locals);
+
+/*
+ * CON MUCHAS (cuatro o más), los logos se ajustan solos: todos del mismo
+ * alto, más bajos cuanto más son, sin separadores y, si no caben en una
+ * fila, en varias. En la barra, que es de una sola fila, se desliza de lado.
+ */
+const muchas = organizaciones.length >= 4;
 ---
 
-<div class:list={["marcas", { grande, barra }]}>
+<div class:list={["marcas", { grande, barra, muchas }]} style={`--n:${organizaciones.length}`}>
   {
     organizaciones.map((o, i) => {
-      const principal = i === 0;
+      // La primera, un poco más grande, mientras sean pocas; con muchas,
+      // todas iguales.
+      const clase = i === 0 && !muchas ? "principal" : "aliado";
+      // Igualados a ojo: con el mismo alto, un logo cuadrado o vertical se
+      // ve diminuto al lado de uno alargado. Cada uno toma un alto según su
+      // proporción, para que todos ocupen más o menos la misma superficie.
+      const proporcion = o.logo?.width && o.logo?.height ? o.logo.width / o.logo.height : 3.2;
+      const factor = Math.min(1.75, Math.max(0.55, Math.sqrt(3.2 / proporcion))).toFixed(3);
       const logo = !o.logo ? (
-        <span class="aliado aliado-texto" data-logo-pendiente>{o.nombre}</span>
+        <span class="aliado-texto" data-logo-pendiente>{o.nombre}</span>
       ) : o.logo.remoto ? (
         // Subido al panel: lo optimiza Astro, sin agrandarlo más de lo que mide.
         <Image
-          class={principal ? undefined : "aliado"}
+          class={clase}
           src={o.logo.src}
           alt={o.nombre}
           width={Math.round((o.logo.width! / o.logo.height!) * Math.min(o.logo.height!, 160))}
@@ -41,25 +56,17 @@ const { organizaciones } = await getSitio(Astro.locals);
           loading="eager"
         />
       ) : (
-        <img class={principal ? undefined : "aliado"} src={o.logo.src} alt={o.nombre} width={o.logo.width} height={o.logo.height} />
+        <img class={clase} src={o.logo.src} alt={o.nombre} width={o.logo.width} height={o.logo.height} />
       );
       return (
         <>
-          {i > 0 && <span class="separador" aria-hidden="true" />}
-          {barra ? (
-            o.url ? (
-              <a class="web" href={o.url} target="_blank" rel="noopener noreferrer" aria-label={`${o.nombre} (abre en otra pestaña)`}>
-                {logo}
-              </a>
-            ) : (
-              logo
-            )
-          ) : principal ? (
-            <a class="marca" href="/" aria-label={`${o.nombre} — inicio`}>
+          {i > 0 && !muchas && <span class="separador" aria-hidden="true" />}
+          {o.url ? (
+            <a class="web" style={`--f:${factor}`} href={o.url} target="_blank" rel="noopener noreferrer" aria-label={`${o.nombre} (abre en otra pestaña)`}>
               {logo}
             </a>
           ) : (
-            logo
+            <span class="web" style={`--f:${factor}`}>{logo}</span>
           )}
         </>
       );
@@ -69,20 +76,35 @@ const { organizaciones } = await getSitio(Astro.locals);
 
 <style>
   .marcas { display: inline-flex; align-items: center; gap: clamp(.75rem, 1.6vw, 1.25rem); flex-shrink: 0; }
-  .marca { display: inline-flex; align-items: center; text-decoration: none; }
-  .marca img { display: block; width: auto; max-width: min(30vw, clamp(112px, 14vw, 184px)); height: auto; max-height: clamp(40px, 5vw, 64px); object-fit: contain; }
-  .grande .marca img { max-width: min(33vw, clamp(150px, 20vw, 260px)); max-height: clamp(54px, 7vw, 90px); }
+  .web { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; border-radius: 0.5rem; transition: opacity var(--dur-rapida) var(--ease-suave); }
+  a.web:hover { opacity: 0.8; }
+  img.principal { display: block; width: auto; max-width: min(30vw, clamp(112px, 14vw, 184px)); height: auto; max-height: clamp(40px, 5vw, 64px); object-fit: contain; }
+  .grande img.principal { max-width: min(33vw, clamp(150px, 20vw, 260px)); max-height: clamp(54px, 7vw, 90px); }
   .separador { align-self: stretch; width: 1.5px; margin-block: .35em; background: currentColor; opacity: .45; }
   img.aliado { display: block; width: auto; height: min(7vw, clamp(26px, 3.2vw, 40px)); }
   .grande img.aliado { height: min(7.6vw, clamp(34px, 4.4vw, 54px)); }
   .aliado-texto { font-size: clamp(1.05rem, 1.7vw, 1.5rem); font-weight: 700; letter-spacing: -.02em; line-height: 1; white-space: nowrap; }
   .grande .aliado-texto { font-size: clamp(1.3rem, 2.4vw, 2rem); }
+
+  /*
+   * Muchas: varias filas, centradas, y cada logo más bajo cuanto más son
+   * (con un mínimo para que se lean), sin pasar de un ancho razonable.
+   */
+  .muchas { flex-wrap: wrap; justify-content: center; flex-shrink: 1; max-width: 100%; gap: 0.25rem clamp(1rem, 2.4vw, 1.75rem); }
+  .muchas img.aliado { height: calc(var(--f, 1) * clamp(20px, calc(14vw / var(--n) + 10px), 32px)); }
+  .grande.muchas { justify-content: flex-start; }
+  .grande.muchas img.aliado { height: calc(var(--f, 1) * clamp(26px, calc(20vw / var(--n) + 14px), 44px)); }
+
   /* En la barra: pequeños, con la misma proporción entre ellos que en la cabecera. */
   .barra { gap: clamp(0.4rem, 1vw, 0.75rem); }
-  .barra .web { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 0.4rem; border-radius: var(--radio-pildora); transition: background var(--dur-rapida) var(--ease-suave); }
-  .barra .web:hover { background: rgb(239 238 237 / 0.14); }
-  .barra img:not(.aliado) { display: block; width: auto; height: clamp(1.5rem, 2.1vw, 1.9rem); }
+  .barra .web { padding-inline: 0.4rem; border-radius: var(--radio-pildora); transition: background var(--dur-rapida) var(--ease-suave); }
+  .barra a.web:hover { opacity: 1; background: rgb(239 238 237 / 0.14); }
+  .barra img.principal { display: block; width: auto; height: clamp(1.5rem, 2.1vw, 1.9rem); max-height: none; }
   .barra img.aliado { height: clamp(0.95rem, 1.35vw, 1.2rem); }
   .barra .aliado-texto { font-size: var(--txt-s); }
   .barra .separador { margin-block: 0.9rem; }
+  /* Nunca se aplastan: si no caben, la fila se desliza (`.barra-enlaces`). */
+  .barra.muchas { flex-wrap: nowrap; flex-shrink: 0; justify-content: flex-start; gap: 0.1rem; }
+  .barra .web { flex: none; }
+  .barra.muchas img.aliado { height: calc(var(--f, 1) * clamp(0.8rem, 1.1vw, 1rem)); max-height: 2.4rem; }
 </style>

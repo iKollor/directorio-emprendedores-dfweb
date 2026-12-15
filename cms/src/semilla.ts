@@ -165,6 +165,12 @@ export async function sembrar(payload: Payload) {
   if (!fs.existsSync(json)) return
 
   const crudos = JSON.parse(fs.readFileSync(json, 'utf8')) as Crudo[]
+
+  // Las comunidades salen de las que aparecen en el JSON, en su orden.
+  const comunidades: Record<string, number> = {}
+  for (const nombre of new Set(crudos.map((c) => c.comunidad?.trim()).filter(Boolean) as string[])) {
+    comunidades[nombre] = (await payload.create({ collection: 'comunidades', data: { nombre } })).id as number
+  }
   payload.logger.info(`Primer arranque: cargando ${crudos.length} emprendedores desde ${json}`)
 
   for (const crudo of crudos) {
@@ -198,7 +204,7 @@ export async function sembrar(payload: Payload) {
         nombrePublico: crudo.nombrePublico,
         slug: crudo.slug,
         fichaPendiente: pendiente,
-        comunidad: crudo.comunidad as never,
+        comunidad: crudo.comunidad ? comunidades[crudo.comunidad.trim()] : undefined,
         categoria: pendiente ? undefined : categorias[crudo.categoria ?? ''],
         oficio: pendiente ? undefined : (crudo.oficio ?? crudo.emprendimiento ?? undefined),
         descripcion: pendiente ? undefined : (crudo.resumen ?? (crudo.parrafos ?? []).join('\n\n')),

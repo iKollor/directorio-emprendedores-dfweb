@@ -55,7 +55,7 @@ el panel en su primer arranque y los usa el sitio cuando se construye sin panel.
 
 ## Iconos
 
-Los iconos de enviar, teléfono, reproducir y sonido (`src/components/Icono.astro`) son
+Los iconos de enviar, teléfono, correo, web, reproducir y sonido (`src/components/Icono.astro`) son
 del conjunto **Plump Solid - Free**, de [Streamline](https://www.streamlinehq.com/icons/plump-solid-free),
 con licencia [Creative Commons Atribución 4.0](https://creativecommons.org/licenses/by/4.0/).
 La licencia pide reconocer la autoría: este archivo es ese reconocimiento. Si
@@ -66,8 +66,16 @@ Los de pantalla completa son "Arrow Expand" y "Exit Full Screen".
 El de sonido es "Volume Level High"; el de silencio es ese mismo altavoz con
 un aspa en lugar de las ondas. Los de pausa y cerrar no están en el conjunto
 gratuito: se dibujaron para este sitio con el mismo trazo grueso y redondeado.
+El de correo es el sobre de "Mail Notification" sin el punto del aviso (el
+sobre solo no está en el conjunto gratuito); el de web es "Web".
 El logotipo de WhatsApp es marca de WhatsApp LLC y se usa solo para indicar
 que el mensaje se envía por esa aplicación.
+
+Los logotipos de Instagram, Facebook, TikTok, YouTube, LinkedIn y X son de
+[Simple Icons](https://simpleicons.org/) (versión 13.21.0, licencia CC0) y
+son marcas de sus dueños. Se usan solo para indicar a qué red lleva cada
+enlace de una ficha; no se redibujan en el estilo Plump porque un logo se
+reconoce por ser el de siempre.
 
 ## Favicon
 

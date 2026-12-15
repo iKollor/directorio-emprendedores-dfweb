@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     emprendedores: Emprendedore;
     categorias: Categoria;
+    comunidades: Comunidade;
     medios: Medio;
     usuarios: Usuario;
     'payload-kv': PayloadKv;
@@ -80,6 +81,7 @@ export interface Config {
   collectionsSelect: {
     emprendedores: EmprendedoresSelect<false> | EmprendedoresSelect<true>;
     categorias: CategoriasSelect<false> | CategoriasSelect<true>;
+    comunidades: ComunidadesSelect<false> | ComunidadesSelect<true>;
     medios: MediosSelect<false> | MediosSelect<true>;
     usuarios: UsuariosSelect<false> | UsuariosSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -159,13 +161,29 @@ export interface Emprendedore {
    */
   descripcion?: string | null;
   /**
-   * Con el código del país. El botón de WhatsApp de la ficha escribe a este número. Sin teléfono, la ficha invita a contactar con Diseña Futuro.
+   * Con el código del país. Sirve para WhatsApp y para llamar: marca debajo cuál de los dos usa.
    */
   telefono?: string | null;
+  contactoWhatsapp?: boolean | null;
+  contactoLlamadas?: boolean | null;
   /**
    * Lo que ya va escrito cuando alguien pulsa para escribirle. Déjalo vacío para usar el mensaje general, que se cambia para todas las fichas en "Textos y logos" > Ficha. {nombre} se cambia por su nombre.
    */
   mensajeWhatsapp?: string | null;
+  /**
+   * Opcional. Se abre su programa de correo para escribirle.
+   */
+  correo?: string | null;
+  /**
+   * Opcional. Cada una sale en la ficha con su logo, en este orden; se reordenan arrastrando. Solo las del negocio: que no lleven a cuentas personales con la ubicación de la casa.
+   */
+  redes?:
+    | {
+        red: 'instagram' | 'facebook' | 'tiktok' | 'youtube' | 'linkedin' | 'x' | 'web';
+        enlace: string;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Una foto donde se le vea bien la cara. Después de subirla, ábrela con "Editar imagen" y arrastra el punto hasta su rostro: el retrato se centra ahí. No subas fotos donde aparezcan menores de edad. Sin foto se muestran sus iniciales.
    */
@@ -199,9 +217,9 @@ export interface Emprendedore {
       }[]
     | null;
   /**
-   * Dato interno: por seguridad no se publica en el sitio.
+   * Dato interno: por seguridad no se publica en el sitio. Si no está en la lista, créala con el "+".
    */
-  comunidad?: ('Sabanilla' | 'Los Lojas') | null;
+  comunidad?: (number | null) | Comunidade;
   /**
    * Se rellena sola a partir del nombre. Cambiarla rompe los enlaces que ya se hayan compartido.
    */
@@ -221,9 +239,9 @@ export interface Categoria {
   _order?: string | null;
   nombre: string;
   /**
-   * Uno de los colores de la marca.
+   * Uno de la marca o, con "Otro color", el que quieras. El texto del cartel se pone solo en el color que mejor se lee encima.
    */
-  color: 'amarillo' | 'verde' | 'rosa' | 'cian' | 'azul';
+  color: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -246,6 +264,18 @@ export interface Medio {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * De dónde viene cada emprendedor. Es un dato interno: no se publica en el sitio. También se pueden añadir desde la ficha de cada persona, con el "+" junto al campo.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "comunidades".
+ */
+export interface Comunidade {
+  id: number;
+  nombre: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Personas que pueden entrar a este panel.
@@ -307,6 +337,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'categorias';
         value: number | Categoria;
+      } | null)
+    | ({
+        relationTo: 'comunidades';
+        value: number | Comunidade;
       } | null)
     | ({
         relationTo: 'medios';
@@ -371,7 +405,17 @@ export interface EmprendedoresSelect<T extends boolean = true> {
   oficio?: T;
   descripcion?: T;
   telefono?: T;
+  contactoWhatsapp?: T;
+  contactoLlamadas?: T;
   mensajeWhatsapp?: T;
+  correo?: T;
+  redes?:
+    | T
+    | {
+        red?: T;
+        enlace?: T;
+        id?: T;
+      };
   foto?: T;
   video?: T;
   videoSonido?: T;
@@ -397,6 +441,15 @@ export interface CategoriasSelect<T extends boolean = true> {
   _order?: T;
   nombre?: T;
   color?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "comunidades_select".
+ */
+export interface ComunidadesSelect<T extends boolean = true> {
+  nombre?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -1,19 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { avisarPublicacion } from '../avisar'
-
-/**
- * Los colores son los de la marca Diseña Futuro. Cada uno tiene en el sitio
- * su variante oscura y su color de texto (`COLORES` en
- * `src/data/taxonomia.ts`): por eso se elige de una lista y no se escribe.
- */
-export const COLORES = [
-  { label: 'Amarillo', value: 'amarillo' },
-  { label: 'Verde', value: 'verde' },
-  { label: 'Rosa', value: 'rosa' },
-  { label: 'Celeste', value: 'cian' },
-  { label: 'Azul oscuro', value: 'azul' },
-]
+import { colorValido } from '../colores'
 
 export const Categorias: CollectionConfig = {
   slug: 'categorias',
@@ -34,13 +22,19 @@ export const Categorias: CollectionConfig = {
   fields: [
     { name: 'nombre', type: 'text', label: 'Nombre', required: true },
     {
+      // Una clave de la marca ("amarillo") o un color propio ("#3a7bd5"). Con
+      // uno propio, el sitio calcula su variante honda y el color del texto.
       name: 'color',
-      type: 'select',
+      type: 'text',
       label: 'Color',
       required: true,
       defaultValue: 'amarillo',
-      options: COLORES,
-      admin: { description: 'Uno de los colores de la marca.' },
+      validate: colorValido,
+      admin: {
+        components: { Field: '/components/CampoColor#CampoColor' },
+        description:
+          'Uno de la marca o, con "Otro color", el que quieras. El texto del cartel se pone solo en el color que mejor se lee encima.',
+      },
     },
   ],
 }
