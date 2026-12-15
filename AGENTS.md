@@ -171,11 +171,17 @@ queda. Aquí NO hay silueta de gota: se probó y se pidió quitarla, "usar ese
 blob a cada rato" cansa. Por eso es la excepción a "un material": el
 desenfoque de estas fotos es de CSS, no de `tinta.ts`. LA TIRA NO SE ACABA:
 después de la última vuelve la primera, hacia los dos lados (copias inertes,
-que no existen para lectores ni teclado). Se mueve como una cosa física: se
-arrastra con el dedo o el ratón y, al soltarla, sigue con su velocidad y se
-posa en la foto más cercana con `expo.out`; también con la rueda o el
-trackpad de lado (de arriba abajo sigue siendo la página), con las flechas
-y tocando una foto de los lados. Deprisa, toda la tira pierde un poco de
+que no existen para lectores ni teclado). SE ARRASTRA CON GOMA Y ENCAJA (se
+pidió así: "que me cueste cambiarlo", "sensación snap"): la tira sigue al
+dedo o al ratón, pero cada vez cuesta más y nunca pasa de una foto (`goma`).
+Al soltarla, si se tiró lo bastante (un 20 % del camino) o con un gesto
+rápido, encaja en la siguiente con `expo.out`; si no, vuelve a su sitio; si
+al final se devuelve deprisa, también vuelve. UNA FOTO CADA VEZ, nunca un
+lanzamiento que se lleve tres (así era antes y se sentía suelto). La rueda o
+el trackpad de lado (de arriba abajo sigue siendo la página) tiran con la
+misma goma y pasan una foto por gesto; también las flechas y tocar una foto
+de los lados. En el teléfono, cada foto que encaja da un toque de vibración
+(donde el sistema lo deja). Deprisa, toda la tira pierde un poco de
 foco y lo recupera al pararse. En pantallas anchas las fotos son más bajas
 y se ven tres o cuatro (con una sola, grande y pegada a un lado, se pidió
 cambiarla: "no es infinito, no es satisfactorio").
