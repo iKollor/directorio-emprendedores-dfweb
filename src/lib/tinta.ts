@@ -885,6 +885,34 @@ function crearMotor(): Motor | null {
     return true;
   }
 
+  /*
+   * UNA FOTO, ENTERA. En el iPhone una foto grande puede dar `complete` sin
+   * estar descomprimida del todo; copiada así, salen solo los trozos que ya
+   * tenía y el resto queda con lo que hubiera antes en el taller (se vio un
+   * rectángulo azul sobre un retrato, el fondo de unas iniciales). Antes de
+   * copiarla se espera a `decode()`, que asegura que está entera; mientras,
+   * la gota sigue con la foto normal.
+   */
+  const descomprimidas = new WeakSet<HTMLImageElement>();
+  const descomprimiendo = new WeakSet<HTMLImageElement>();
+  function descomprimida(foto: HTMLImageElement): boolean {
+    if (descomprimidas.has(foto)) return true;
+    if (!descomprimiendo.has(foto)) {
+      descomprimiendo.add(foto);
+      // Si decode() falla (imagen rota), se da por lista: drawImage no pinta nada roto.
+      void foto
+        .decode()
+        .catch(() => undefined)
+        .then(() => {
+          descomprimiendo.delete(foto);
+          descomprimidas.add(foto);
+          for (const pieza of piezas) pieza.sucia = true;
+          pedir();
+        });
+    }
+    return false;
+  }
+
   /**
    * `borrosa`: la imagen se va a leer desenfocada en este fotograma. Solo
    * importa en los vídeos, que entonces pasan por su copia con mipmaps;
@@ -932,7 +960,7 @@ function crearMotor(): Motor | null {
     const ancho = fuente instanceof HTMLImageElement ? fuente.naturalWidth : fuente.width;
     const alto = fuente instanceof HTMLImageElement ? fuente.naturalHeight : fuente.height;
     if (!ancho || !alto || !tallerCtx) return null;
-    if (fuente instanceof HTMLImageElement && !fuente.complete) return null;
+    if (fuente instanceof HTMLImageElement && (!fuente.complete || !descomprimida(fuente))) return null;
     if (cupo <= 0) return null;
     cupo--;
 
@@ -949,6 +977,9 @@ function crearMotor(): Motor | null {
     // El rostro va al centro, sin dejar que la foto descubra un borde vacío.
     const dx = Math.min(0, Math.max(LADO_TEXTURA - dw, LADO_TEXTURA / 2 - rx * dw));
     const dy = Math.min(0, Math.max(LADO_TEXTURA - dh, LADO_TEXTURA / 2 - ry * dh));
+    // El taller se reutiliza: limpio, para que nada de la imagen anterior
+    // (unas iniciales sobre azul) quede debajo si esta no lo cubre entero.
+    tallerCtx.clearRect(0, 0, LADO_TEXTURA, LADO_TEXTURA);
     tallerCtx.drawImage(fuente, dx, dy, dw, dh);
 
     const textura = gl!.createTexture()!;
