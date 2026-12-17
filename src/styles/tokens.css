@@ -151,6 +151,46 @@ a {
 }
 
 /*
+ * EL FOCO DE UNA GOTA sigue su silueta. Un retrato, una tarjeta o "Conoce
+ * también a" con el foco del teclado llevaban el contorno de su caja: un
+ * rectángulo amarillo enorme alrededor de una gota (o un círculo que no era
+ * su forma). Ahora es la misma silueta de la gota, en amarillo y un poco por
+ * fuera, que respira con ella (su trazo lleva `data-path`, como el recorte).
+ * Solo con el teclado: el ratón y el dedo no lo encienden.
+ */
+.contorno-foco {
+  position: absolute;
+  z-index: 5;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  /* La regla general de svg (`max-width: 100%`) lo aplastaba de lado. */
+  max-width: none;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-rapida) var(--ease-suave);
+}
+
+.contorno-foco path {
+  fill: none;
+  stroke: var(--df-yellow);
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+}
+
+.blob:has(> .recorte:focus-visible) > .contorno-foco,
+a:focus-visible .contorno-foco,
+.escenario:focus-visible > .marco .contorno-foco {
+  opacity: 1;
+}
+
+/* Lo que lleva una gota dentro ya enseña su foco en ella: sin rectángulo. */
+a:focus-visible:has(.contorno-foco) {
+  outline: none;
+}
+
+/*
  * EL OFICIO, CON EL COLOR DE SU CATEGORÍA. Cada persona lleva una sola
  * línea que dice a qué se dedica ("Tienda de abarrotes y servicios
  * virtuales"). Antes iba además una píldora con la categoría ("Comercio y

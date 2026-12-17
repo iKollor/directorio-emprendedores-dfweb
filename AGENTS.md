@@ -385,6 +385,12 @@ No usar:
   vea y lo nuevo entra subiendo un poco. Con cada tarjeta viajando a su
   sitio nuevo, los retratos se pisaban a medio camino. Tampoco hay píldora
   que se deslice entre filtros: el elegido se marca al instante.
+- El contorno de foco de la CAJA alrededor de una gota (un rectángulo
+  amarillo enorme en las tarjetas y en "Conoce también a", un círculo que no
+  era su forma en los retratos): se pidió quitarlo. El foco del teclado en
+  una gota es su propia silueta, en amarillo y un poco por fuera, que respira
+  con ella (`.contorno-foco` en `tokens.css`, con su trazo `data-path`); lo
+  que lleva una gota dentro no dibuja además su rectángulo.
 - Buscar el retrato de una tarjeta con `.blob` a secas: la forma de adorno
   que algunas llevan detrás también lo es y va antes. Es `.retrato .blob`.
 - Saltar al final de un movimiento para empezar otro. Cada luna lleva su

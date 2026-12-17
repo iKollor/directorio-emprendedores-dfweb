@@ -129,6 +129,11 @@ const desfaseRetrato = (retrato.rotacion + 7) * 1.7;
       </defs>
     </svg>
 
+    {/* El foco del teclado: la misma silueta, en amarillo y un poco por fuera (tokens.css). */}
+    <svg class="contorno-foco" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path data-path d={construirPath(retrato.vertices, desfaseRetrato, null, retrato.encaje)} transform="scale(0.01)"></path>
+    </svg>
+
     <div
       class="recorte"
       style={`clip-path: url(#${idRecorte})`}
@@ -509,13 +514,7 @@ const desfaseRetrato = (retrato.rotacion + 7) * 1.7;
     cursor: pointer;
   }
 
-  /* El recorte se come el contorno del foco: lo lleva la caja de la gota. */
-  .blob:has(> .recorte:focus-visible) {
-    outline: 3px solid var(--df-yellow);
-    outline-offset: -6px;
-    border-radius: 50%;
-  }
-
+  /* El recorte se come el contorno del foco: lo dibuja `.contorno-foco`. */
   .recorte:focus-visible {
     outline: none;
   }
