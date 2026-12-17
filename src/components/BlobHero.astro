@@ -135,6 +135,11 @@ const lunas = escenas.map(({ e }) => generarBlob(`luna-${e.slug}`, { lados: 7, i
             </defs>
           </svg>
 
+          {/* El foco del teclado sigue la silueta de la gota (tokens.css). */}
+          <svg class="contorno-foco" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path data-path d={construirPath(forma.vertices, 4, null, forma.encaje)} transform="scale(0.01)" />
+          </svg>
+
           {/*
             EL RETRATO ES EL BOTÓN que abre el vídeo en primer plano, también
             con el teclado (Intro). Su nombre cambia con la persona.
@@ -312,11 +317,9 @@ const lunas = escenas.map(({ e }) => generarBlob(`luna-${e.slug}`, { lados: 7, i
     touch-action: pan-y;
   }
 
-  /* El foco del teclado rodea la gota, no la caja cuadrada. */
+  /* El foco del teclado rodea la gota grande, no la caja cuadrada (`.contorno-foco`). */
   .escenario:focus-visible {
-    outline: 3px solid var(--df-yellow);
-    outline-offset: 0.5rem;
-    border-radius: 44%;
+    outline: none;
   }
 
   /*
@@ -355,13 +358,7 @@ const lunas = escenas.map(({ e }) => generarBlob(`luna-${e.slug}`, { lados: 7, i
     cursor: pointer;
   }
 
-  /* El recorte se come el contorno del foco: lo lleva la caja de la gota. */
-  .blob:has(> .recorte:focus-visible) {
-    outline: 3px solid var(--df-yellow);
-    outline-offset: 4px;
-    border-radius: 50%;
-  }
-
+  /* El recorte se come el contorno del foco: lo dibuja `.contorno-foco`. */
   .recorte:focus-visible {
     outline: none;
   }
