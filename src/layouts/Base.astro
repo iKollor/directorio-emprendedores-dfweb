@@ -26,7 +26,7 @@ const { titulo, descripcion, imagen, sinIndexar = false, portada = false } = Ast
 const { general } = await getSitio(Astro.locals);
 const SITIO = general.tituloSitio;
 const tituloCompleto = titulo === SITIO ? titulo : `${titulo} · ${SITIO}`;
-const canonica = new URL(Astro.url.pathname, Astro.site ?? "https://emprendedores.disenafuturo.com");
+const canonica = new URL(Astro.url.pathname, Astro.site ?? "https://escuelaemprendimiento.disenafuturo.com");
 const og = imagen ? new URL(imagen, canonica).href : undefined;
 ---
 
