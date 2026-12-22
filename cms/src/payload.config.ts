@@ -11,6 +11,7 @@ import { Comunidades } from './collections/Comunidades'
 import { Emprendedores } from './collections/Emprendedores'
 import { Medios } from './collections/Medios'
 import { Usuarios } from './collections/Usuarios'
+import { Seo } from './globals/Seo'
 import { Sitio } from './globals/Sitio'
 import { migrations } from './migrations'
 import { DATOS_DIR } from './rutas'
@@ -56,7 +57,7 @@ export default buildConfig({
   // El panel, solo en español.
   i18n: { supportedLanguages: { es }, fallbackLanguage: 'es' },
   collections: [Emprendedores, Categorias, Comunidades, Medios, Usuarios],
-  globals: [Sitio],
+  globals: [Sitio, Seo],
   secret: process.env.PAYLOAD_SECRET || '',
   serverURL: process.env.CMS_URL_PUBLICA || undefined,
   cors: [SITIO, PANEL],

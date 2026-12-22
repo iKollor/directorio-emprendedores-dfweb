@@ -85,7 +85,17 @@ export type Emprendedor = {
   videoSonido: VideoSonido[];
   /** Fotos de sus productos o servicios, en el orden elegido, cada una con su leyenda. */
   galeria: FotoGaleria[];
+  /**
+   * Lo que ven Google y las redes de su ficha, si se escribió a mano en el
+   * panel ("Google y redes sociales"). Vacío, lo arma `src/lib/seo.ts`.
+   */
+  seo: SeoFicha;
+  /** Cuándo se cambió su ficha por última vez (ISO), para el mapa del sitio. */
+  actualizado: string | null;
 };
+
+export type SeoFicha = { titulo: string | null; descripcion: string | null; imagen: FotoRemota | null; ocultar: boolean };
+const SIN_SEO: SeoFicha = { titulo: null, descripcion: null, imagen: null, ocultar: false };
 
 /** Las redes que puede llevar una ficha; cada una sale con su logo. */
 export type TipoRed = "instagram" | "facebook" | "tiktok" | "youtube" | "linkedin" | "x" | "web";
@@ -311,6 +321,8 @@ function normalizar(crudo: Crudo): Emprendedor | null {
     video: fichaPendiente ? null : buscarVideo(crudo.slug),
     videoSonido: fichaPendiente ? [] : buscarSonido(crudo.slug),
     galeria: fichaPendiente ? [] : buscarGaleria(crudo.slug),
+    seo: SIN_SEO,
+    actualizado: null,
   };
 }
 
@@ -358,6 +370,11 @@ type DocCms = {
   video?: MedioCms | number | null;
   videoSonido?: (MedioCms | number)[] | null;
   galeria?: { foto?: MedioCms | number | null; titulo?: string | null; texto?: string | null }[] | null;
+  seoTitulo?: string | null;
+  seoDescripcion?: string | null;
+  seoImagen?: MedioCms | number | null;
+  seoOcultar?: boolean | null;
+  updatedAt?: string | null;
 };
 
 const esMedio = (m: unknown): m is MedioCms & { filename: string } =>
@@ -457,6 +474,13 @@ function deCms(doc: DocCms): Emprendedor | null {
               : CENTRO;
           return foto ? [{ foto, titulo: g.titulo?.trim() ?? "", texto: g.texto?.trim() ?? "", foco }] : [];
         }),
+    seo: {
+      titulo: doc.seoTitulo?.trim() || null,
+      descripcion: doc.seoDescripcion?.trim() || null,
+      imagen: fotoDeCms(doc.seoImagen),
+      ocultar: Boolean(doc.seoOcultar),
+    },
+    actualizado: doc.updatedAt ?? null,
   };
 }
 

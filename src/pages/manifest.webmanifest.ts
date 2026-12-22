@@ -1,22 +1,23 @@
 /**
  * EL MANIFIESTO: lo que usa el teléfono al añadir el sitio a la pantalla de
- * inicio (nombre, colores e iconos). El nombre sale del panel ("Textos y
- * logos" > General > título del sitio), así que se cambia con él: el sitio se
- * reconstruye al publicar. Antes era un archivo fijo y no cambiaba.
+ * inicio (nombre, colores e iconos). El nombre y la descripción salen del
+ * panel ("SEO y redes sociales" > General), así que se cambian con él: el
+ * sitio se reconstruye al publicar. Antes era un archivo fijo y no cambiaba.
  *
  * Los iconos los genera scripts/favicon/generar.mjs.
  */
 import type { APIRoute } from "astro";
-import { getSitio } from "../lib/sitio";
+import { getSeo } from "../lib/seo";
 
-export const GET: APIRoute = async ({ locals }) => {
-  const { general } = await getSitio(locals);
-  const nombre = general.tituloSitio;
+export const GET: APIRoute = async () => {
+  const seo = await getSeo();
+  const nombre = seo.nombreSitio;
   // El corto, bajo el icono: lo que va antes de "·" ("Emprendedores · Diseña Futuro").
   const corto = nombre.split(/\s+[·|–—-]\s+/)[0]?.trim() || nombre;
   const manifiesto = {
     name: nombre,
     short_name: corto,
+    description: seo.descripcion,
     lang: "es",
     start_url: "/",
     theme_color: "#4141f9",

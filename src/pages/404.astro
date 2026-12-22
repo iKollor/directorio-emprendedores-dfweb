@@ -1,0 +1,74 @@
+---
+/**
+ * PÁGINA NO ENCONTRADA. La que sale al abrir una dirección que no existe (un
+ * enlace viejo o mal copiado), con el estado 404 para que los buscadores la
+ * descarten. Los textos salen del panel ("Textos y logos" > Página no
+ * encontrada); el botón lleva a la portada, donde siguen los emprendedores.
+ */
+import Base from "../layouts/Base.astro";
+import Forma from "../components/Forma.astro";
+import { getSitio, trozos } from "../lib/sitio";
+import { getSeo, metaSimple } from "../lib/seo";
+
+const { noEncontrada: t } = await getSitio(Astro.locals);
+const meta = { ...(await metaSimple(t.titular.replaceAll("*", "").replace(/[.!]+$/, ""), await getSeo())), datos: [] };
+---
+
+<Base meta={meta}>
+  <main class="no-encontrada" id="contenido">
+    {/* Detrás del titular, en azul hondo: por encima pasa texto. */}
+    <div class="forma"><Forma tipo="blob" color="var(--df-blue-deep)" semilla="no-encontrada" flota={0.08} /></div>
+    <h1 data-anim="subir">{trozos(t.titular).map((p) => (p.destacado ? <strong>{p.texto}</strong> : p.texto))}</h1>
+    <p data-anim="subir" data-anim-retraso="0.15">{t.texto}</p>
+    <div data-anim="subir" data-anim-retraso="0.3">
+      <a class="pildora-cta" href="/">
+        {t.boton}
+        <span class="flecha-cta" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .no-encontrada {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+    gap: clamp(1.25rem, 3vw, 2rem);
+    min-height: 70vh;
+    align-content: center;
+    padding: clamp(3rem, 10vw, 8rem) var(--gutter);
+    text-align: center;
+  }
+
+  .forma {
+    position: absolute;
+    z-index: -1;
+    inset: 50% auto auto 50%;
+    width: min(38rem, 90vw);
+    translate: -50% -50%;
+  }
+
+  h1 {
+    max-width: 14ch;
+    font-size: clamp(2.4rem, 8vw, 6rem);
+    font-weight: 300;
+    line-height: 0.95;
+  }
+
+  h1 strong {
+    display: block;
+    font-weight: 700;
+  }
+
+  p {
+    max-width: 42ch;
+  }
+
+  /* Hacia la portada: la flecha se mueve con el puntero, no sola. */
+  .pildora-cta:hover .flecha-cta,
+  .pildora-cta:focus-visible .flecha-cta {
+    translate: 0.22em 0;
+  }
+</style>

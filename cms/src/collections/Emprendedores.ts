@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { puedeVerBorradores, TAMANOS_VISTA_PREVIA, urlVistaPrevia } from '../acceso'
+import { puedeVerBorradores, SITIO, TAMANOS_VISTA_PREVIA, urlVistaPrevia } from '../acceso'
 import { avisarPublicacion } from '../avisar'
 
 /** "Kerly Verónica Huacón" -> "kerly-veronica-huacon" */
@@ -302,6 +302,65 @@ export const Emprendedores: CollectionConfig = {
           type: 'textarea',
           label: 'Leyenda',
           admin: { description: 'Opcional. Una o dos frases. Por ejemplo: "Para una casa de dos plantas; la hicimos en una semana."' },
+        },
+      ],
+    },
+    {
+      // Lo que ven Google y las redes al enlazar su ficha. Vacío, se arma
+      // solo con las plantillas de "SEO y redes sociales" > Fichas.
+      type: 'collapsible',
+      label: 'Google y redes sociales',
+      admin: {
+        condition: conFicha,
+        initCollapsed: true,
+        description:
+          'Cómo sale su ficha en Google y al compartir el enlace. No hace falta tocar nada: si lo dejas vacío, se arma solo con su nombre, su oficio y su descripción.',
+      },
+      fields: [
+        {
+          name: 'vistaPreviaSeo',
+          type: 'ui',
+          admin: { components: { Field: { path: '/components/seo/VistaPrevia#VistaPreviaFicha', clientProps: { sitio: SITIO() } } } },
+        },
+        {
+          name: 'seoTitulo',
+          type: 'text',
+          label: 'Título',
+          admin: {
+            placeholder: 'Vacío: su nombre y su oficio',
+            description: 'Solo si quieres otro. Lo ideal: que diga quién es y qué ofrece, en menos de 60 caracteres.',
+          },
+        },
+        {
+          name: 'seoDescripcion',
+          type: 'textarea',
+          label: 'Descripción',
+          admin: {
+            rows: 3,
+            placeholder: 'Vacío: su oficio y el comienzo de su descripción',
+            description: 'Entre 70 y 160 caracteres. Lo que haría a alguien pulsar: qué ofrece y cómo contactar.',
+          },
+        },
+        {
+          name: 'seoImagen',
+          type: 'upload',
+          relationTo: 'medios',
+          label: 'Imagen para compartir',
+          filterOptions: soloFotos,
+          admin: {
+            description:
+              'Vacío: su retrato, recortado a 1200 × 630 alrededor de su cara (sin retrato, la imagen general del sitio).',
+          },
+        },
+        {
+          name: 'seoOcultar',
+          type: 'checkbox',
+          label: 'Que Google no muestre esta ficha',
+          defaultValue: false,
+          admin: {
+            description:
+              'La ficha sigue en el sitio y se puede compartir, pero no sale en los buscadores. Por ejemplo, si la persona lo pide.',
+          },
         },
       ],
     },

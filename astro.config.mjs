@@ -2,7 +2,6 @@
 import { defineConfig } from "astro/config";
 import { loadEnv } from "vite";
 import node from "@astrojs/node";
-import sitemap from "@astrojs/sitemap";
 
 // El panel de contenido (carpeta cms/). Sin esta variable el sitio se
 // construye con el JSON del repositorio; ver src/lib/directorio.ts.
@@ -11,7 +10,8 @@ const cms = CMS_URL ? new URL(CMS_URL) : null;
 
 // https://astro.build/config
 export default defineConfig({
-  // Necesario para canonical, og:image absolutas y sitemap.
+  // Necesario para la canónica, las imágenes al compartir y el mapa del
+  // sitio (src/pages/sitemap.xml.ts y robots.txt.ts, que salen del panel).
   // El dominio definitivo (en Coolify, el del servicio "sitio").
   site: "https://escuelaemprendimiento.disenafuturo.com",
 
@@ -19,8 +19,6 @@ export default defineConfig({
   // Node existe para la vista previa del panel (src/pages/vista-previa/) y
   // para servir los vídeos subidos (src/pages/medios/).
   adapter: node({ mode: "standalone" }),
-
-  integrations: [sitemap({ filter: (pagina) => !pagina.includes("/vista-previa/") })],
 
   image: {
     // Los retratos vienen del Drive en 2-6 MB: sin techo, el build genera

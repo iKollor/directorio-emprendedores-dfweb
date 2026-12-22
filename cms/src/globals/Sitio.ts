@@ -218,11 +218,25 @@ export const Sitio: GlobalConfig = {
           ],
         },
         {
+          name: 'noEncontrada',
+          label: 'Página no encontrada',
+          description:
+            'La que sale cuando alguien abre una dirección que no existe (un enlace viejo o mal copiado). Google no la muestra.',
+          fields: [
+            texto('titular', 'Titular', NEGRITA),
+            parrafo('texto', 'Texto'),
+            texto('boton', 'Botón', 'Lleva a la portada.'),
+          ],
+        },
+        {
           name: 'general',
           label: 'General',
           fields: [
-            texto('tituloSitio', 'Título del sitio', 'El que se ve en la pestaña del navegador y al compartir.'),
-            parrafo('descripcion', 'Descripción', 'La que muestran Google y las redes al compartir el sitio.'),
+            // El título y la descripción del sitio pasaron a "SEO y redes
+            // sociales" (globals/Seo.ts), que los copió al crearse. Se quedan,
+            // escondidos, para no perder lo escrito.
+            { name: 'tituloSitio', type: 'text', label: 'Título del sitio', admin: { hidden: true } },
+            { name: 'descripcion', type: 'textarea', label: 'Descripción', admin: { hidden: true } },
             {
               type: 'row',
               fields: [

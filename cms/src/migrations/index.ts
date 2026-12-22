@@ -13,6 +13,7 @@ import * as migration_20261130_223223_galeria_leyendas from './20261130_223223_g
 import * as migration_20261201_013000_galeria_ejemplos from './20261201_013000_galeria_ejemplos';
 import * as migration_20261214_220000_textos_de_partida from './20261214_220000_textos_de_partida';
 import * as migration_20261215_153229_contacto_comunidades_colores from './20261215_153229_contacto_comunidades_colores';
+import * as migration_20261222_193744_seo from './20261222_193744_seo';
 
 export const migrations = [
   {
@@ -88,6 +89,11 @@ export const migrations = [
   {
     up: migration_20261215_153229_contacto_comunidades_colores.up,
     down: migration_20261215_153229_contacto_comunidades_colores.down,
-    name: '20261215_153229_contacto_comunidades_colores'
+    name: '20261215_153229_contacto_comunidades_colores',
+  },
+  {
+    up: migration_20261222_193744_seo.up,
+    down: migration_20261222_193744_seo.down,
+    name: '20261222_193744_seo'
   },
 ];

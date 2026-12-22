@@ -148,9 +148,45 @@ async function sembrarSitio(payload: Payload, raiz: string) {
   payload.logger.info('Primer arranque: textos y logos cargados.')
 }
 
+/**
+ * "SEO y redes sociales", de `src/data/seo.json`. El título y la descripción
+ * del sitio vivían en "Textos y logos" > General: si allí hay algo escrito,
+ * manda eso. La imagen para compartir no se sube: vacía, el sitio usa la suya
+ * (`public/brand/compartir.jpg`).
+ */
+async function sembrarSeo(payload: Payload, raiz: string) {
+  const json = path.join(raiz, 'data', 'seo.json')
+  if (!fs.existsSync(json)) return
+  const actual = await payload.findGlobal({ slug: 'seo', depth: 0 })
+  if (actual?.general?.nombreSitio) return
+
+  const partida = JSON.parse(fs.readFileSync(json, 'utf8')) as {
+    general: { nombreSitio: string; plantillaTitulo: string; descripcion: string; indexar: boolean }
+    fichas: { plantillaTitulo: string; plantillaDescripcion: string }
+    organizacion: { nombre: string; web: string }
+  }
+  const sitio = (await payload.findGlobal({ slug: 'sitio', depth: 0 })) as { general?: { tituloSitio?: string | null; descripcion?: string | null } }
+
+  await payload.updateGlobal({
+    slug: 'seo',
+    data: {
+      general: {
+        nombreSitio: sitio?.general?.tituloSitio?.trim() || partida.general.nombreSitio,
+        plantillaTitulo: partida.general.plantillaTitulo,
+        descripcion: sitio?.general?.descripcion?.trim() || partida.general.descripcion,
+        indexar: partida.general.indexar,
+      },
+      fichas: partida.fichas,
+      organizacion: { nombre: partida.organizacion.nombre, web: partida.organizacion.web },
+    },
+  })
+  payload.logger.info('SEO y redes sociales: valores de partida cargados.')
+}
+
 export async function sembrar(payload: Payload) {
   const raiz = raizSemilla()
   await sembrarSitio(payload, raiz)
+  await sembrarSeo(payload, raiz)
 
   const { totalDocs } = await payload.count({ collection: 'emprendedores' })
   if (totalDocs > 0) return
@@ -168,8 +204,10 @@ export async function sembrar(payload: Payload) {
 
   // Las comunidades salen de las que aparecen en el JSON, en su orden.
   const comunidades: Record<string, number> = {}
+  // La migración que creó la colección ya pudo crear algunas: se reutilizan.
   for (const nombre of new Set(crudos.map((c) => c.comunidad?.trim()).filter(Boolean) as string[])) {
-    comunidades[nombre] = (await payload.create({ collection: 'comunidades', data: { nombre } })).id as number
+    const { docs } = await payload.find({ collection: 'comunidades', where: { nombre: { equals: nombre } }, limit: 1, depth: 0 })
+    comunidades[nombre] = (docs[0] ?? (await payload.create({ collection: 'comunidades', data: { nombre } }))).id as number
   }
   payload.logger.info(`Primer arranque: cargando ${crudos.length} emprendedores desde ${json}`)
 

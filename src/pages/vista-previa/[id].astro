@@ -12,6 +12,7 @@ import Ficha from "../../components/Ficha.astro";
 import RecargaVistaPrevia from "../../components/RecargaVistaPrevia.astro";
 import { getBorrador, getEmprendedores } from "../../lib/directorio";
 import { getSitioBorrador } from "../../lib/sitio";
+import { getSeo, metaSimple } from "../../lib/seo";
 
 export const prerender = false;
 
@@ -30,6 +31,8 @@ const borrador = await getBorrador(Astro.params.id ?? "", CLAVE);
 const publicados = (await getEmprendedores().catch(() => [])).filter((e) => !e.fichaPendiente);
 const siguiente = publicados.find((e) => e.slug !== borrador?.slug) ?? null;
 
+const meta = { ...(await metaSimple("Vista previa", await getSeo())), datos: [] };
+
 // Un borrador nunca debe quedarse en una caché intermedia.
 Astro.response.headers.set("Cache-Control", "no-store");
 ---
@@ -38,7 +41,7 @@ Astro.response.headers.set("Cache-Control", "no-store");
   borrador && !borrador.fichaPendiente ? (
     <Ficha emprendedor={borrador} siguiente={siguiente} vistaPrevia />
   ) : (
-    <Base titulo="Vista previa" descripcion="Vista previa del panel" sinIndexar>
+    <Base meta={meta} sinIndexar>
       <main class="aviso" id="contenido">
         {borrador ? (
           <>

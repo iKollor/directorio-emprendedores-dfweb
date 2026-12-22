@@ -95,9 +95,11 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     sitio: Sitio;
+    seo: Seo;
   };
   globalsSelect: {
     sitio: SitioSelect<false> | SitioSelect<true>;
+    seo: SeoSelect<false> | SeoSelect<true>;
   };
   locale: null;
   widgets: {
@@ -216,6 +218,22 @@ export interface Emprendedore {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Solo si quieres otro. Lo ideal: que diga quién es y qué ofrece, en menos de 60 caracteres.
+   */
+  seoTitulo?: string | null;
+  /**
+   * Entre 70 y 160 caracteres. Lo que haría a alguien pulsar: qué ofrece y cómo contactar.
+   */
+  seoDescripcion?: string | null;
+  /**
+   * Vacío: su retrato, recortado a 1200 × 630 alrededor de su cara (sin retrato, la imagen general del sitio).
+   */
+  seoImagen?: (number | null) | Medio;
+  /**
+   * La ficha sigue en el sitio y se puede compartir, pero no sale en los buscadores. Por ejemplo, si la persona lo pide.
+   */
+  seoOcultar?: boolean | null;
   /**
    * Dato interno: por seguridad no se publica en el sitio. Si no está en la lista, créala con el "+".
    */
@@ -427,6 +445,10 @@ export interface EmprendedoresSelect<T extends boolean = true> {
         texto?: T;
         id?: T;
       };
+  seoTitulo?: T;
+  seoDescripcion?: T;
+  seoImagen?: T;
+  seoOcultar?: T;
   comunidad?: T;
   slug?: T;
   updatedAt?: T;
@@ -668,14 +690,19 @@ export interface Sitio {
     completa?: string | null;
     salirCompleta?: string | null;
   };
+  noEncontrada?: {
+    /**
+     * Lo que pongas entre asteriscos sale destacado: "Conoce a nuestros *emprendedores*".
+     */
+    titular?: string | null;
+    texto?: string | null;
+    /**
+     * Lleva a la portada.
+     */
+    boton?: string | null;
+  };
   general?: {
-    /**
-     * El que se ve en la pestaña del navegador y al compartir.
-     */
     tituloSitio?: string | null;
-    /**
-     * La que muestran Google y las redes al compartir el sitio.
-     */
     descripcion?: string | null;
     /**
      * El nombre es lo que lee un lector de pantalla en lugar del logo de la escuela.
@@ -686,6 +713,87 @@ export interface Sitio {
     menuEscuela?: string | null;
   };
   _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Cómo aparece el sitio en Google y cuando alguien comparte un enlace por WhatsApp, Facebook o cualquier red. Lo de cada persona se cambia en su ficha, en "Google y redes sociales". Si dejas un campo vacío, vuelve el valor original.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo".
+ */
+export interface Seo {
+  id: number;
+  general?: {
+    /**
+     * Es el título de la portada y va al final del de las demás páginas. También sale en las tarjetas al compartir un enlace.
+     */
+    nombreSitio?: string | null;
+    /**
+     * {titulo} es el de la página (por ejemplo, el nombre de la persona) y {sitio}, el nombre del sitio. Si así no cabe en lo que enseña Google (60 caracteres), va solo el de la página.
+     */
+    plantillaTitulo?: string | null;
+    /**
+     * La que enseñan Google y las redes debajo del título cuando la página no tiene una propia. Lo ideal: entre 70 y 160 caracteres, contando qué hay en el sitio y para qué sirve.
+     */
+    descripcion?: string | null;
+    /**
+     * La que sale al compartir un enlace de una página sin imagen propia. Mejor de 1200 × 630 píxeles, con lo importante en el centro: cada red recorta un poco. Si la quitas, vuelve la original (el logo de la escuela sobre el azul).
+     */
+    imagen?: (number | null) | Medio;
+    /**
+     * Desmárcalo solo si el sitio no debe encontrarse todavía (por ejemplo, mientras está en pruebas). Cada ficha puede esconderse por separado.
+     */
+    indexar?: boolean | null;
+  };
+  portada?: {
+    /**
+     * Tal cual lo escribas: aquí no se añade el nombre del sitio. Por ejemplo: "Emprendedores de la Escuela de Emprendimiento · Diseña Futuro".
+     */
+    titulo?: string | null;
+    descripcion?: string | null;
+    /**
+     * Vacío: la imagen general.
+     */
+    imagen?: (number | null) | Medio;
+  };
+  fichas?: {
+    /**
+     * Puedes usar {nombre}, {oficio} y {categoria}. Después se le añade el nombre del sitio, si cabe.
+     */
+    plantillaTitulo?: string | null;
+    /**
+     * Puedes usar {nombre}, {oficio}, {categoria} y {descripcion} (la de su ficha). Se corta sola en 160 caracteres, en la última palabra que cabe.
+     */
+    plantillaDescripcion?: string | null;
+  };
+  organizacion?: {
+    nombre?: string | null;
+    web?: string | null;
+    /**
+     * Cuadrado o casi, de al menos 112 × 112 píxeles, y que se vea bien sobre fondo blanco. Vacío: el icono del sitio.
+     */
+    logo?: (number | null) | Medio;
+    /**
+     * Las páginas oficiales de la organización: Instagram, Facebook, LinkedIn…
+     */
+    redes?:
+      | {
+          enlace?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  verificacion?: {
+    /**
+     * En search.google.com/search-console, añade el sitio con "Prefijo de la URL", elige el método "Etiqueta HTML" y pega aquí la etiqueta entera o solo su código. Guarda, espera unos minutos a que el sitio se actualice y pulsa "Verificar".
+     */
+    google?: string | null;
+    /**
+     * En bing.com/webmasters, el método "Etiqueta meta": pega aquí la etiqueta entera o solo su código. (Bing también puede importar el sitio desde Google Search Console.)
+     */
+    bing?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -769,6 +877,13 @@ export interface SitioSelect<T extends boolean = true> {
         completa?: T;
         salirCompleta?: T;
       };
+  noEncontrada?:
+    | T
+    | {
+        titular?: T;
+        texto?: T;
+        boton?: T;
+      };
   general?:
     | T
     | {
@@ -780,6 +895,56 @@ export interface SitioSelect<T extends boolean = true> {
         menuEscuela?: T;
       };
   _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo_select".
+ */
+export interface SeoSelect<T extends boolean = true> {
+  general?:
+    | T
+    | {
+        nombreSitio?: T;
+        plantillaTitulo?: T;
+        descripcion?: T;
+        imagen?: T;
+        indexar?: T;
+      };
+  portada?:
+    | T
+    | {
+        titulo?: T;
+        descripcion?: T;
+        imagen?: T;
+      };
+  fichas?:
+    | T
+    | {
+        plantillaTitulo?: T;
+        plantillaDescripcion?: T;
+      };
+  organizacion?:
+    | T
+    | {
+        nombre?: T;
+        web?: T;
+        logo?: T;
+        redes?:
+          | T
+          | {
+              enlace?: T;
+              id?: T;
+            };
+      };
+  verificacion?:
+    | T
+    | {
+        google?: T;
+        bing?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
