@@ -12,8 +12,8 @@ const cms = CMS_URL ? new URL(CMS_URL) : null;
 // https://astro.build/config
 export default defineConfig({
   // Necesario para canonical, og:image absolutas y sitemap.
-  // Cambiar al dominio definitivo antes de desplegar.
-  site: "https://emprendedores.disenafuturo.com",
+  // El dominio definitivo (en Coolify, el del servicio "sitio").
+  site: "https://escuelaemprendimiento.disenafuturo.com",
 
   // Las páginas siguen siendo estáticas: se construyen una vez. El servidor
   // Node existe para la vista previa del panel (src/pages/vista-previa/) y

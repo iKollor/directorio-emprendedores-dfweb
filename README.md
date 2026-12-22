@@ -135,8 +135,9 @@ comentarios de Diseña Futuro de octubre de 2026.
    Futuro.
 5. **6 emprendedores sin datos de negocio** aparecen como "Próximamente". Hay
    que pedir su información.
-6. Definir el dominio (propuesto: `emprendedores.disenafuturo.com`) y fijarlo
-   en `site` dentro de `astro.config.mjs`.
+6. Dominio: `escuelaemprendimiento.disenafuturo.com` (registro A en el DNS
+   de Diseña Futuro hacia el servidor). Está en `site` dentro de
+   `astro.config.mjs`; en Coolify va en el servicio `sitio` y en `SITIO_URL`.
 
 **Privacidad:** la comunidad de cada emprendedor no se publica
 (`MOSTRAR_COMUNIDAD` en `src/data/taxonomia.ts`) y solo se muestra un nombre y
