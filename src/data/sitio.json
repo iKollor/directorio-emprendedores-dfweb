@@ -63,5 +63,10 @@
     "auto": "Auto",
     "completa": "Pantalla completa",
     "salirCompleta": "Salir de pantalla completa"
+  },
+  "noEncontrada": {
+    "titular": "Esta página *no existe.*",
+    "texto": "Puede que el enlace esté incompleto o que la página haya cambiado de dirección. Los emprendedores siguen aquí.",
+    "boton": "Ir al inicio"
   }
 }

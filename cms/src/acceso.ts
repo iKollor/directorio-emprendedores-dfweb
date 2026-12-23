@@ -7,7 +7,8 @@ export const puedeVerBorradores = (req: PayloadRequest) => {
   return Boolean(clave) && req.headers.get('x-clave-vista-previa') === clave
 }
 
-const SITIO = () => process.env.SITIO_URL || 'http://localhost:4321'
+/** La dirección pública del sitio (sin barra final). */
+export const SITIO = () => (process.env.SITIO_URL || 'http://localhost:4321').replace(/\/+$/, '')
 
 /** Dirección de una página de vista previa del sitio. */
 export const urlVistaPrevia = (ruta: string) =>

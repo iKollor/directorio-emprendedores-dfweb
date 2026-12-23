@@ -6,11 +6,11 @@ import NombreEscuela from "../components/NombreEscuela.astro";
 import Pie from "../components/Pie.astro";
 import PrimerPlano from "../components/PrimerPlano.astro";
 import { getSitio } from "../lib/sitio";
+import { getSeo, grafo, type Meta } from "../lib/seo";
 
 type Props = {
-  titulo: string;
-  descripcion: string;
-  imagen?: string;
+  /** Título, descripción, imagen y datos estructurados de la página (`lib/seo.ts`). */
+  meta: Meta;
   /** Páginas que no son para buscadores (la vista previa del panel). */
   sinIndexar?: boolean;
   /**
@@ -21,13 +21,14 @@ type Props = {
   portada?: boolean;
 };
 
-const { titulo, descripcion, imagen, sinIndexar = false, portada = false } = Astro.props;
+const { meta, sinIndexar = false, portada = false } = Astro.props;
 
 const { general } = await getSitio(Astro.locals);
-const SITIO = general.tituloSitio;
-const tituloCompleto = titulo === SITIO ? titulo : `${titulo} · ${SITIO}`;
-const canonica = new URL(Astro.url.pathname, Astro.site ?? "https://escuelaemprendimiento.disenafuturo.com");
-const og = imagen ? new URL(imagen, canonica).href : undefined;
+const seo = await getSeo();
+const sitio = Astro.site ?? new URL("https://escuelaemprendimiento.disenafuturo.com");
+const canonica = new URL(Astro.url.pathname, sitio);
+const og = new URL(meta.imagen.url, canonica).href;
+const indexar = meta.indexar && !sinIndexar;
 ---
 
 <!doctype html>
@@ -37,18 +38,46 @@ const og = imagen ? new URL(imagen, canonica).href : undefined;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
 
-    <title>{tituloCompleto}</title>
-    <meta name="description" content={descripcion} />
-    {sinIndexar ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonica.href} />}
+    {/*
+      LO QUE VEN GOOGLE Y LAS REDES (lib/seo.ts; en el panel, "SEO y redes
+      sociales" y, en cada ficha, "Google y redes sociales"). Lo que no se
+      indexa no lleva canónica: no hay versión buena que señalar.
+    */}
+    <title>{meta.titulo}</title>
+    <meta name="description" content={meta.descripcion} />
+    {
+      indexar ? (
+        <>
+          <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+          <link rel="canonical" href={canonica.href} />
+        </>
+      ) : (
+        <meta name="robots" content="noindex, follow" />
+      )
+    }
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={meta.tipo} />
     <meta property="og:locale" content="es_EC" />
-    <meta property="og:site_name" content={SITIO} />
-    <meta property="og:title" content={tituloCompleto} />
-    <meta property="og:description" content={descripcion} />
+    <meta property="og:site_name" content={seo.nombreSitio} />
+    <meta property="og:title" content={meta.titulo} />
+    <meta property="og:description" content={meta.descripcion} />
     <meta property="og:url" content={canonica.href} />
-    {og && <meta property="og:image" content={og} />}
-    <meta name="twitter:card" content={og ? "summary_large_image" : "summary"} />
+    <meta property="og:image" content={og} />
+    {og.startsWith("https:") && <meta property="og:image:secure_url" content={og} />}
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(meta.imagen.width)} />
+    <meta property="og:image:height" content={String(meta.imagen.height)} />
+    <meta property="og:image:alt" content={meta.imagen.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={meta.titulo} />
+    <meta name="twitter:description" content={meta.descripcion} />
+    <meta name="twitter:image" content={og} />
+    <meta name="twitter:image:alt" content={meta.imagen.alt} />
+
+    {seo.verificacion.google && <meta name="google-site-verification" content={seo.verificacion.google} />}
+    {seo.verificacion.bing && <meta name="msvalidate.01" content={seo.verificacion.bing} />}
+
+    {!sinIndexar && <script is:inline type="application/ld+json" set:html={JSON.stringify(grafo(seo, sitio, meta.datos)).replaceAll("<", "\\u003c")} />}
 
     <meta name="theme-color" content="#4141F9" />
     {/*

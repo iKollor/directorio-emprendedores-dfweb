@@ -1,0 +1,198 @@
+// La vista previa de Google y de la tarjeta al compartir. Imita lo justo de
+// cada una (letra, colores, proporciones) para que se reconozca de un vistazo;
+// no pretende ser una copia exacta.
+.vista-seo {
+  margin-bottom: var(--spacing-field, 1.5rem);
+
+  &__titulo-campo {
+    margin: 0 0 0.5rem;
+    font-weight: 600;
+  }
+
+  &__aviso {
+    margin: 0 0 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    background: var(--theme-warning-100, #fff4d6);
+    color: var(--theme-warning-900, #5c4300);
+  }
+
+  // Google, a lo ancho: corta el título por su ancho (unos 600 px), así que
+  // en una columna estrecha parecería cortarlo antes. La tarjeta, debajo, a
+  // la medida de una tarjeta de verdad.
+  &__piezas {
+    display: grid;
+    gap: 1rem;
+  }
+
+  &__pieza:last-child {
+    max-width: 28rem;
+  }
+
+  &__pieza {
+    margin: 0;
+
+    figcaption {
+      margin-bottom: 0.35rem;
+      color: var(--theme-elevation-500);
+      font-size: 0.85em;
+    }
+  }
+
+  // Un resultado de Google, sobre blanco también en el modo oscuro del panel.
+  &__google {
+    padding: 1rem;
+    border: 1px solid var(--theme-elevation-150);
+    border-radius: 8px;
+    background: #fff;
+    color: #4d5156;
+    font-family: Arial, sans-serif;
+  }
+
+  &__sitio {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.35rem;
+
+    > span:last-child {
+      display: grid;
+      min-width: 0;
+    }
+  }
+
+  &__favicon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #f1f3f4;
+  }
+
+  &__nombre-sitio {
+    color: #202124;
+    font-size: 14px;
+  }
+
+  &__url {
+    overflow: hidden;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__enlace {
+    // Google corta el título por su ancho, unos 600 px.
+    overflow: hidden;
+    max-width: 600px;
+    margin: 0 0 0.25rem;
+    color: #1a0dab;
+    font-size: 20px;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__descripcion {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.58;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  // La tarjeta que sale al pegar el enlace (WhatsApp, Facebook, LinkedIn…).
+  &__tarjeta {
+    overflow: hidden;
+    border: 1px solid var(--theme-elevation-150);
+    border-radius: 8px;
+    background: #f0f2f5;
+    color: #111b21;
+    font-family: Arial, sans-serif;
+  }
+
+  &__imagen {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1.91;
+    object-fit: cover;
+
+    &--vacia {
+      display: grid;
+      place-items: center;
+      background: #dfe3e8;
+      color: #667781;
+      font-size: 13px;
+    }
+  }
+
+  &__texto-tarjeta {
+    padding: 0.6rem 0.75rem 0.7rem;
+
+    p {
+      overflow: hidden;
+      margin: 0;
+    }
+  }
+
+  &__tarjeta-titulo {
+    font-size: 14px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__tarjeta-descripcion {
+    display: -webkit-box;
+    margin-top: 0.15rem !important;
+    color: #54656f;
+    font-size: 13px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  &__tarjeta-dominio {
+    margin-top: 0.25rem !important;
+    color: #8696a0;
+    font-size: 12px;
+  }
+
+  &__largos {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9em;
+  }
+
+  &__largo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  &__punto {
+    width: 0.6rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--estado);
+  }
+
+  &__largo--bien {
+    --estado: #1e8e3e;
+  }
+
+  &__largo--corto,
+  &__largo--largo {
+    --estado: #e37400;
+  }
+
+  &__largo--falta {
+    --estado: #d93025;
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "general": {
+    "nombreSitio": "Emprendedores · Diseña Futuro",
+    "plantillaTitulo": "{titulo} · {sitio}",
+    "descripcion": "Conoce a los emprendedores de la Escuela de Emprendimiento de Diseña Futuro. Descubre sus negocios y contáctalos directamente.",
+    "imagenArchivo": "compartir.jpg",
+    "indexar": true
+  },
+  "portada": {
+    "titulo": "",
+    "descripcion": ""
+  },
+  "fichas": {
+    "plantillaTitulo": "{nombre} · {oficio}",
+    "plantillaDescripcion": "{oficio}. {descripcion}"
+  },
+  "organizacion": {
+    "nombre": "Diseña Futuro",
+    "web": "https://disenafuturo.com/",
+    "redes": []
+  },
+  "verificacion": {
+    "google": "",
+    "bing": ""
+  }
+}

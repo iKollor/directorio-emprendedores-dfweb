@@ -22,8 +22,13 @@ texto y la variante honda (`colorPropio` en `src/data/taxonomia.ts`). Las
 comunidades son una colección del panel (dato interno, no se publica). En el
 panel, "Comprimir vídeos" (`cms/src/components/comprimir/`) convierte un
 vídeo en el retrato y las calidades con sonido EN EL NAVEGADOR de quien lo
-usa (Mediabunny + WebCodecs): el servidor no comprime nada. Ver "El panel de
-contenido" en el README.
+usa (Mediabunny + WebCodecs): el servidor no comprime nada. Lo que ven
+Google y las redes (título, descripción, imagen para compartir, `robots`,
+datos estructurados, `robots.txt`, `sitemap.xml`) sale de `src/lib/seo.ts`
+(de partida, `src/data/seo.json`; en el panel, "SEO y redes sociales" y, en
+cada ficha, "Google y redes sociales"): ninguna página escribe su `<title>`
+o sus metas por su cuenta, y la vista previa del panel hace la misma cuenta
+(`cms/src/seo.ts`). Ver "El panel de contenido" y "SEO" en el README.
 
 ## Criterio de diseño
 

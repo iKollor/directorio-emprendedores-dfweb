@@ -14,10 +14,10 @@ import Forma from "./Forma.astro";
 import GaleriaTira from "./GaleriaTira.astro";
 import Contacto from "./Contacto.astro";
 import RecargaVistaPrevia from "./RecargaVistaPrevia.astro";
-import { getImage } from "astro:assets";
 import { MOSTRAR_COMUNIDAD, categoria } from "../data/taxonomia";
-import { inicialesSinFoto, paraImage, type Emprendedor } from "../lib/directorio";
+import { inicialesSinFoto, type Emprendedor } from "../lib/directorio";
 import { conNombre, getSitio } from "../lib/sitio";
+import { datosFicha, getSeo, metaFicha } from "../lib/seo";
 
 type Props = {
   emprendedor: Emprendedor;
@@ -28,41 +28,20 @@ type Props = {
 };
 
 const { emprendedor: e, siguiente, vistaPrevia = false } = Astro.props;
-const { ficha: textos, reproductor } = await getSitio(Astro.locals);
+const { ficha: textos, reproductor, general } = await getSitio(Astro.locals);
 const cat = categoria(e.categoria);
 const catSiguiente = siguiente ? categoria(siguiente.categoria) : null;
 
-// La imagen para compartir sale del optimizador, como las demás: así una
-// foto subida al panel se sirve desde el sitio y no desde el panel.
-const imagenCompartir = (await getImage({ ...paraImage(e.foto), width: 1200, format: "jpg" })).src;
-
-const descripcion = `${e.emprendimiento} — ${e.nombre}, con certificado de la Escuela de Emprendimiento de Diseña Futuro. Escríbele directamente${e.whatsapp ? " por WhatsApp" : ""}.`;
-
+// Lo que ven Google y las redes (lib/seo.ts): lo escrito en su ficha del
+// panel o, si no, lo que arman las plantillas de "SEO y redes sociales".
 // Sin dirección ni zona mientras la comunidad no se publique: los datos
 // estructurados también los leen buscadores y terceros.
-const datosEstructurados = {
-  "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  name: e.emprendimiento,
-  description: e.parrafos.join(" "),
-  founder: { "@type": "Person", name: e.nombre },
-  ...(MOSTRAR_COMUNIDAD
-    ? {
-        address: {
-          "@type": "PostalAddress",
-          addressLocality: e.comunidad,
-          addressRegion: "Guayas",
-          addressCountry: "EC",
-        },
-      }
-    : {}),
-  ...(e.llamar || e.whatsapp ? { telephone: (e.telefono ?? "").replace(/\s/g, "") } : {}),
-  ...(e.correo ? { email: e.correo } : {}),
-  ...(e.redes.length > 0 ? { sameAs: e.redes.map((r) => r.url) } : {}),
-};
+const seo = await getSeo();
+const metaBase = await metaFicha(e, seo);
+const meta = { ...metaBase, datos: datosFicha(e, metaBase, Astro.site ?? Astro.url, general.menuEmprendedores) };
 ---
 
-<Base titulo={e.nombre} descripcion={descripcion} imagen={imagenCompartir} sinIndexar={vistaPrevia}>
+<Base meta={meta} sinIndexar={vistaPrevia}>
   <main class="ficha" data-ficha={e.slug} style={`--acento:${cat.color}; --acento-texto:${cat.colorTexto};`}>
     <nav class="volver" data-anim="subir">
       {/* Vuelve al listado en la tarjeta de esta persona, no al inicio. */}
@@ -162,8 +141,6 @@ const datosEstructurados = {
       )
     }
   </main>
-
-  {!vistaPrevia && <script is:inline type="application/ld+json" set:html={JSON.stringify(datosEstructurados)} />}
 
   {vistaPrevia && <RecargaVistaPrevia />}
 </Base>

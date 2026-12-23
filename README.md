@@ -44,7 +44,9 @@ escribe. No hay cuentas de GitHub ni servidor de base de datos.
 | Contacto | Por dónde se le escribe, a elegir: WhatsApp (con su mensaje propio si hace falta), llamadas, correo y redes sociales o web |
 | Comunidades | Una lista que se amplía desde el panel; es un dato interno, no se publica |
 | Categorías | Se crean y se renombran; el color, uno de la marca o cualquier otro |
-| Textos y logos | Titulares, botones, mensaje de WhatsApp, pie, el logo de la escuela, y las organizaciones con su logo y su web |
+| Textos y logos | Titulares, botones, mensaje de WhatsApp, pie, la página de "no encontrada", el logo de la escuela, y las organizaciones con su logo y su web |
+| SEO y redes sociales | Nombre del sitio, descripción e imagen para compartir; título de la portada; cómo se arman el título y la descripción de cada ficha; quién publica el sitio; verificación de Google Search Console y Bing; esconder el sitio de los buscadores |
+| SEO de cada ficha | Título, descripción e imagen propios (vacíos, se arman solos), esconderla de Google, y una vista previa del resultado de Google y de la tarjeta al compartir |
 | Borradores | "Guardar borrador" no toca el sitio; "Publicar" sí |
 | Vista previa | La ficha o la portada reales (`Ficha.astro`, `Portada.astro`), en un marco junto al formulario |
 | Rostro | El punto focal de la foto en el panel es el campo `rostro` |
@@ -53,6 +55,35 @@ escribe. No hay cuentas de GitHub ni servidor de base de datos.
 | Comprimir vídeos | Una página del panel convierte un vídeo de la cámara en el retrato y las tres calidades con sonido, en el navegador |
 
 Guía para quien edita: [`cms/GUIA-DEL-PANEL.md`](cms/GUIA-DEL-PANEL.md).
+
+### SEO
+
+Todo sale de `src/lib/seo.ts` (de partida, `src/data/seo.json`; con el
+panel, "SEO y redes sociales" y el grupo "Google y redes sociales" de cada
+ficha). La vista previa del panel hace la misma cuenta (`cms/src/seo.ts`):
+si cambias una, cambia la otra.
+
+- **Cabecera** (`Base.astro`): título, descripción, canónica, `robots`
+  (con `max-image-preview:large`), Open Graph y tarjeta de X con imagen de
+  1200 × 630 y su texto alternativo, y las etiquetas de verificación.
+- **Títulos**: el de cada página va dentro de la plantilla del sitio
+  (`{titulo} · {sitio}`); si así pasa de 60 caracteres, va solo el suyo. El
+  de la ficha, de partida, es `{nombre} · {oficio}`, y su descripción,
+  `{oficio}. {descripcion}` cortada en 160 caracteres.
+- **Imagen para compartir**: la de la ficha o su retrato, recortado por sharp
+  buscando la cara (`position: "attention"`); sin retrato, la del sitio
+  (`public/brand/compartir.jpg`, que genera `node scripts/compartir/generar.mjs`).
+- **Datos estructurados** (un solo `@graph`): `WebSite` y `Organization` en
+  todas las páginas; en la portada, la lista de fichas (`ItemList`); en cada
+  ficha, `ProfilePage` con su `Person` (oficio, contacto, redes) y las migas
+  (`BreadcrumbList`). Sin dirección: la comunidad no se publica.
+- **`/robots.txt`** y **`/sitemap.xml`** se construyen con el sitio, desde el
+  panel: el mapa lleva la fecha del último cambio de cada ficha y su imagen,
+  y deja fuera las fichas escondidas y las que están en "Próximamente".
+- **404** (`src/pages/404.astro`): con estado 404 y `noindex`; sus textos,
+  en "Textos y logos" > Página no encontrada.
+- El sitio también responde en la dirección de `sslip.io`: la canónica
+  apunta siempre al dominio de `site` en `astro.config.mjs`.
 
 ### En local
 

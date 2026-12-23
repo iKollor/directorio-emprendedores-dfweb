@@ -82,8 +82,10 @@ general.
   que se escriba en la descripción también sirve para encontrarla.
 - En **Pie de página** está el lema de la escuela, que sale bajo su
   logo: la primera frase en blanco y la segunda en amarillo.
-- El título del sitio (pestaña **General**) es también el nombre que aparece
-  cuando alguien añade el sitio a la pantalla de inicio de su teléfono.
+- En **Página no encontrada** están los textos de la página que sale cuando
+  alguien abre un enlace que no existe.
+- El título y la descripción del sitio están ahora en **SEO y redes
+  sociales** (ver más abajo).
 - Los textos que salen en todas las fichas se escriben sin género: el sitio
   no sabe si cada persona es emprendedor o emprendedora. Por eso la llamada
   de cada tarjeta dice "¡Conoce su negocio!" y no "¡Conócelo!".
@@ -100,6 +102,53 @@ general.
 
 Igual que en las fichas: el ojo abre la vista previa y nada cambia en el
 sitio hasta pulsar **Publicar**.
+
+## Google y redes sociales
+
+En **Ajustes** > **SEO y redes sociales** está cómo aparece el sitio en
+Google y en la tarjeta que sale al compartir un enlace por WhatsApp,
+Facebook o cualquier red:
+
+- **General**: el nombre del sitio, la descripción y la imagen para
+  compartir (mejor de 1200 × 630). El nombre del sitio es también el que
+  aparece al añadir el sitio a la pantalla de inicio del teléfono. La casilla
+  de abajo esconde el sitio entero de los buscadores: déjala marcada.
+- **Portada**: su título y su descripción, con la vista previa de cómo
+  quedan en Google.
+- **Fichas**: cómo se arman el título y la descripción de cada persona
+  cuando no se escriben a mano. `{nombre}`, `{oficio}`, `{categoria}` y
+  `{descripcion}` se cambian por lo de cada una.
+- **Organización**: quién publica el sitio (nombre, web, logo y redes). No
+  se ve en la página; lo lee Google.
+- **Verificación**: los códigos de Google Search Console y de Bing.
+
+En la ficha de cada persona, el grupo **Google y redes sociales** enseña
+cómo sale su ficha en Google y al compartirla, y avisa si el título o la
+descripción son cortos o largos. No hace falta tocar nada: vacío, se arma
+solo con su nombre, su oficio y su descripción, y la imagen es su retrato
+recortado alrededor de la cara. Ahí se puede escribir otro título u otra
+descripción, poner otra imagen o marcar que **Google no muestre esta
+ficha** (sigue en el sitio, pero no sale en los buscadores).
+
+### Darse de alta en Google (una sola vez)
+
+1. Entra en [Google Search Console](https://search.google.com/search-console)
+   con la cuenta de Google de la organización y añade una propiedad con
+   **Prefijo de la URL**: `https://escuelaemprendimiento.disenafuturo.com/`.
+2. Elige el método **Etiqueta HTML**, copia la etiqueta y pégala en
+   **SEO y redes sociales** > **Verificación** > Google Search Console.
+   Guarda.
+3. Espera un par de minutos a que el sitio se actualice y pulsa
+   **Verificar** en Search Console.
+4. En **Sitemaps**, envía `sitemap.xml`. Google irá viendo cada ficha nueva
+   por su cuenta.
+
+Para Bing, en [Bing Webmaster Tools](https://www.bing.com/webmasters) se
+puede importar el sitio desde Search Console, sin código.
+
+Lo que escribas en la descripción de cada persona también cuenta para
+Google: cuanto más concreta (qué hace, qué ofrece, dónde atiende si se
+puede decir), mejor se le encuentra.
 
 ## Comprimir un vídeo
 

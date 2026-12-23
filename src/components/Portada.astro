@@ -13,6 +13,7 @@ import Forma from "./Forma.astro";
 import RecargaVistaPrevia from "./RecargaVistaPrevia.astro";
 import { getEmprendedores } from "../lib/directorio";
 import { getSitio, trozos } from "../lib/sitio";
+import { datosListado, getSeo, metaPortada } from "../lib/seo";
 
 type Props = { vistaPrevia?: boolean };
 const { vistaPrevia = false } = Astro.props;
@@ -22,12 +23,16 @@ const p = sitio.portada;
 
 const emprendedores = await getEmprendedores();
 
+// Lo que ven Google y las redes ("SEO y redes sociales" > Portada).
+const seo = await getSeo();
+const meta = { ...(await metaPortada(seo)), datos: [datosListado(emprendedores, Astro.site ?? Astro.url)] };
+
 // Los textos de partida salen del PDF de introducción a la plataforma
 // (src/data/sitio.json). Sin nombres de comunidades: la ubicación no se
 // publica por seguridad.
 ---
 
-<Base titulo={sitio.general.tituloSitio} descripcion={sitio.general.descripcion} sinIndexar={vistaPrevia} portada>
+<Base meta={meta} sinIndexar={vistaPrevia} portada>
   <main>
   <section class="hero" aria-labelledby="titulo-hero">
     <div class="hero-texto" data-junto-al-escenario>
